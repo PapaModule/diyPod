@@ -1,6 +1,6 @@
 # diyPod – projekt urządzenia
 
-Data: 19.12.2026. Stan: do zatwierdzenia. Nic nie zostało kupione ani zbudowane.
+Data: 19.12.2026. Stan: zatwierdzony przez użytkownika 19.12.2026. Nic nie zostało kupione ani zbudowane.
 
 Oznaczenia: **[U]** – decyzja użytkownika, **[P]** – propozycja do korekty, **[?]** – niepotwierdzone.
 
@@ -34,7 +34,7 @@ Lossless dotyczy wyjścia przewodowego. Kodeki Bluetooth używane w tym projekci
 
 ## Dwie wersje, jedna elektronika
 
-Użytkownik chce obu wersji **[U]**. Powstaje jeden komplet elektroniki, wspólny przód i dwa wymienne tyły **[P]**. Drugi komplet elektroniki oznaczałby podwójny koszt.
+Użytkownik chce obu wersji **[U]**. Powstaje jeden komplet elektroniki, wspólny przód i dwa wymienne tyły **[U]**. Drugi komplet elektroniki oznaczałby podwójny koszt.
 
 | | Cienka | Grubsza |
 |---|---|---|

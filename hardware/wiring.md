@@ -1,0 +1,63 @@
+# Okablowanie
+
+Numery BCM i fizyczne piny złącza Raspberry Pi Zero 2 WH. Sprawdź wszystko miernikiem przed podłączeniem ogniwa.
+
+## Zasilanie
+
+| Skąd | Dokąd |
+|---|---|
+| Ogniwo, złącze 2,54 mm | przejściówka → gniazdo BATT ładowarki (JST-PH 2,0 mm) |
+| Ładowarka, zacisk śrubowy 5 V | Pi, pin 2 (5 V) |
+| Ładowarka, zacisk śrubowy GND | Pi, pin 6 (GND) |
+
+**Przejściówka:** gniazdo 2,54 mm z kompletu ogniwa (zapasowo dwa kołki z listwy) przylutowane do połowy przedłużacza JST-PH z wtykiem, który pasuje do ładowarki. Luty w koszulkach termokurczliwych. Nie ucinaj obu przewodów ogniwa naraz, bo nożyczki je zewrą.
+
+**Biegunowość:** nie ma jednego standardu kolorów ani kolejności w złączu. Przed pierwszym podłączeniem zmierz napięcie na wtyku przejściówki i porównaj z oznaczeniem + i − na ładowarce. Odwrócone ogniwo może zniszczyć płytkę i zapalić się.
+
+Podczas budowy zasilaj Pi albo z ładowarki, albo przez gniazdo micro-USB, nigdy z obu naraz. Pierwsze testy rób na zasilaczu 5 V / 2,5 A. Ładowarka daje najwyżej 1 A i może się wyłączyć przy nagłym poborze, więc start z baterii to osobny test.
+
+## DAC Pico Audio Pack
+
+Nazwy pinów według schematu Pimoroni (ustalenie Codexa).
+
+| Sygnał | Płytka DAC | BCM | Pin Pi |
+|---|---|---|---|
+| DATA | GP9 | 21 | 40 |
+| BCK | GP10 | 18 | 12 |
+| LRCK | GP11 | 19 | 35 |
+| Zasilanie 5 V | VSYS | 5 V | 4 |
+| Masa | GND | GND | 39 |
+| Wyciszenie, tylko w razie trzasków | GP22 | 6 | 31 |
+
+Nie łączyć wyjścia 3V3 płytki z 3,3 V Raspberry Pi.
+
+## Ekran Waveshare 2,4″
+
+| Ekran | BCM | Pin Pi |
+|---|---|---|
+| VCC | 3,3 V | 1 |
+| GND | GND | 9 |
+| DIN | 10 | 19 |
+| CLK | 11 | 23 |
+| CS | 8 | 24 |
+| DC | 25 | 22 |
+| RST | 24 | 18 |
+| BL | 13 | 33 |
+
+## Kółko Adafruit ANO 6311
+
+| Kółko | BCM | Pin Pi |
+|---|---|---|
+| ENCA | 5 | 29 |
+| ENCB | 12 | 32 |
+| COMA | GND | 30 |
+| COMB | GND | 34 |
+| środek | 16 | 36 |
+| góra | 4 | 7 |
+| dół | 17 | 11 |
+| lewo | 22 | 15 |
+| prawo | 23 | 16 |
+
+Które SW1–SW5 to który kierunek, sprawdź miernikiem. Podciąganie włącza Raspberry Pi.
+
+Zajęte piny się nie powtarzają. Wolne BCM: 7, 9, 14, 15, 20, 26, 27.

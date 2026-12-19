@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <title>diyPod</title>
-<meta name="claude:search" content="Dashboard projektu diyPod: kieszonkowego odtwarzacza muzyki lossless z kółkiem, w duchu iPoda. Pokazuje etapy, dwie wersje obudowy w przekroju, części z cenami, decyzje i otwarte sprawy. Rysunek urządzenia z działającym kółkiem służy jako menu. Różowe tło i biały odtwarzacz.">
+<meta name="claude:search" content="Dashboard projektu diyPod: kieszonkowego odtwarzacza muzyki lossless z kółkiem, w duchu iPoda. Pokazuje etapy, dwie wersje obudowy w przekroju, listę zakupów do odhaczania z cenami, decyzje i otwarte sprawy. Rysunek urządzenia z działającym kółkiem służy jako menu. Różowe tło i biały odtwarzacz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
@@ -21,9 +21,9 @@ a{color:inherit;text-underline-offset:3px}
 .hero .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 /* przód w skali: 1 mm = --u */
 .pod{--u:clamp(3.5px,.45vw,4.4px);width:calc(75*var(--u));height:calc(115*var(--u));background:linear-gradient(#fff,#ececee);border-radius:calc(6*var(--u));box-shadow:inset 0 0 0 1px #c9c9cd,calc(3*var(--u)) calc(4*var(--u)) 0 rgb(0 0 0/.16);position:relative;color:#16202a;margin:0 auto}
-.scr{position:absolute;left:calc(8*var(--u));top:calc(8*var(--u));width:calc(59*var(--u));height:calc(44*var(--u));background:#cfe0ec;border-radius:calc(1.5*var(--u));box-shadow:inset 0 0 0 2px #3b444c;padding:7px 4px;display:flex;flex-direction:column}
+.scr{position:absolute;left:calc(8*var(--u));top:calc(8*var(--u));width:calc(59*var(--u));height:calc(44*var(--u));background:#fff;border-radius:calc(1.5*var(--u));box-shadow:inset 0 0 0 2px #3b444c;padding:7px 4px;display:flex;flex-direction:column}
 .scr a{flex:1;display:flex;align-items:center;padding:0 9px;font-size:16px;font-weight:600;line-height:1;text-decoration:none;color:#16202a}
-.scr a.on{background:#16202a;color:#fff}
+.scr a.on{background:#1c6cc8;color:#fff}
 .whl{position:absolute;left:calc(17.5*var(--u));top:calc(62*var(--u));width:calc(40*var(--u));height:calc(40*var(--u));border-radius:50%;background:#d3d4d8;box-shadow:inset 0 0 0 1px #b4b5ba}
 .whl button{position:absolute;border:0;background:none;color:#4a4c52;font:600 15px/1 inherit;cursor:pointer;width:64px;height:44px;left:calc(50% - 32px)}
 .whl .u{top:0}.whl .d{bottom:0}
@@ -44,6 +44,12 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-top:1px solid var(--line)}
 thead th{border:0;color:var(--soft);font-weight:600}
 td small{display:block;font-size:15px;color:var(--soft)}
+tfoot td{font-weight:600}tfoot tr:last-child td{border-top:2px solid}
+.shop{margin:30px 0 8px;font-size:22px}
+.buy{table-layout:fixed}.buy th:nth-child(2){width:90px}.buy th:nth-child(3){width:110px}.buy th:nth-child(4){width:30%}
+.buy label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.buy input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#d6216b}
+.buy tr:has(:checked) label span{text-decoration:line-through;opacity:.65}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}ol.st li{margin:0}
 td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .no{font-weight:700;text-decoration:underline wavy #ff4f90 2px;text-underline-offset:4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,72px)}
@@ -51,23 +57,23 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px;color:var(--soft)}
 .alt{background:light-dark(#f3f1f2,#28141f)}
 footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 @media(max-width:760px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}ol.st li{grid-template-columns:36px minmax(0,1fr)}ol.st span{grid-column:2;text-align:left}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}.buy tr{grid-template-columns:70px 80px minmax(0,1fr)}.buy td:first-child{grid-column:1/-1}.buy tbody td:nth-child(2){padding-left:36px;grid-column:1}.buy tbody tr{grid-template-columns:96px 72px minmax(0,1fr)}.buy tfoot tr{grid-template-columns:minmax(0,1fr) auto}.buy tfoot td:first-child{grid-column:1}.buy tfoot td:nth-child(2){display:none}.buy tfoot td:last-child{grid-column:1/-1}.buy tfoot td:empty{display:none}tfoot tr:last-child td{border:0}tfoot tr:last-child{border-top:2px solid}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 
 <header class="hero" id="start"><div class="in">
 <div class="pod">
-<nav class="scr" aria-label="Sekcje"><a href="#etapy" class="on">Etapy</a><a href="#czesci">Części</a><a href="#decyzje">Decyzje</a><a href="#otwarte">Otwarte sprawy</a></nav>
+<nav class="scr" aria-label="Sekcje"><a href="#etapy" class="on">Etapy</a><a href="#czesci">Zakupy</a><a href="#decyzje">Decyzje</a><a href="#otwarte">Otwarte sprawy</a></nav>
 <div class="whl"><button class="u" id="up" aria-label="Poprzednia pozycja">▲</button><button class="c" id="ok" aria-label="Otwórz zaznaczoną sekcję">OK</button><button class="d" id="down" aria-label="Następna pozycja">▼</button></div>
 </div>
 <div>
 <h1>diyPod</h1>
-<p class="now">Menu działa już w symulatorze na Macu. Następne jest zamówienie części.</p>
+<p class="now">Menu działa już w symulatorze na Macu, a lista zakupów jest gotowa. Teraz kolej na zamówienie.</p>
 <p>Odtwarzacz lossless z kółkiem i kartą do 2 TB. Jedna elektronika, wspólny przód i dwa wymienne tyły.</p>
 <figure class="cut"><figcaption><h3>Cienka, cel ok. 17 mm</h3><span>2000–2500 mAh, ok. 2,5–5 h grania</span></figcaption>
 <svg viewBox="0 0 115 17" role="img" aria-label="Przekrój cienkiej wersji: ekran i kółko z przodu, za nimi obok siebie Raspberry Pi, DAC i ogniwo"><rect width="115" height="17" rx="3" fill="#fff"/><g fill="#cfe0ec"><rect x="4" y="1.5" width="43" height="6.6"/></g><rect x="62" y="1.5" width="34" height="6.6" fill="#d3d4d8"/><rect x="2.5" y="9" width="30" height="6.5" fill="#b9dcc0"/><rect x="33.5" y="9" width="29" height="6.5" fill="#f6dc83"/><rect x="63.5" y="9" width="49" height="6.5" fill="#f4a9c5"/><text x="25.5" y="6.4">ekran</text><text x="79" y="6.4">kółko</text><text x="17.5" y="13.8">Pi</text><text x="48" y="13.8">DAC</text><text x="88" y="13.8">ogniwo</text></svg></figure>
-<figure class="cut"><figcaption><h3>Grubsza, cel ok. 22 mm</h3><span>ok. 3000 mAh, ok. 4–6 h grania</span></figcaption>
-<svg viewBox="0 0 115 22" role="img" aria-label="Przekrój grubszej wersji: ta sama elektronika, a większe ogniwo w osobnej warstwie z tyłu"><rect width="115" height="22" rx="3" fill="#fff"/><rect x="4" y="1.5" width="43" height="6.6" fill="#cfe0ec"/><rect x="62" y="1.5" width="34" height="6.6" fill="#d3d4d8"/><rect x="2.5" y="8.6" width="30" height="5.8" fill="#b9dcc0"/><rect x="33.5" y="8.6" width="29" height="5.8" fill="#f6dc83"/><rect x="17" y="14.9" width="81" height="5.7" fill="#f4a9c5"/><text x="25.5" y="6.4">ekran</text><text x="79" y="6.4">kółko</text><text x="17.5" y="13">Pi</text><text x="48" y="13">DAC</text><text x="57.5" y="19.3">ogniwo</text></svg></figure>
+<figure class="cut"><figcaption><h3>Grubsza, cel ok. 23 mm</h3><span>2600 mAh, ok. 3,5–5 h grania</span></figcaption>
+<svg viewBox="0 0 115 23" role="img" aria-label="Przekrój grubszej wersji: ta sama elektronika, a większe ogniwo w osobnej warstwie z tyłu"><rect width="115" height="23" rx="3" fill="#fff"/><rect x="4" y="1.5" width="43" height="6.6" fill="#cfe0ec"/><rect x="62" y="1.5" width="34" height="6.6" fill="#d3d4d8"/><rect x="2.5" y="8.6" width="30" height="5.8" fill="#b9dcc0"/><rect x="33.5" y="8.6" width="29" height="5.8" fill="#f6dc83"/><rect x="12.5" y="14.9" width="90" height="6.5" fill="#f4a9c5"/><text x="25.5" y="6.4">ekran</text><text x="79" y="6.4">kółko</text><text x="17.5" y="13">Pi</text><text x="48" y="13">DAC</text><text x="57.5" y="19.8">ogniwo</text></svg></figure>
 <p style="margin-top:14px">Przekroje są w skali, ale grubość i czas grania to szacunki do zmierzenia.</p>
 </div></div></header>
 
@@ -75,24 +81,40 @@ footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 <section id="etapy"><div class="in"><h2>Etapy</h2><ol class="st">
 <li><b>1</b><div><h3>Projekt</h3><p>Zatwierdzony 19.12.2026.</p></div><span>gotowe</span></li>
 <li><b>2</b><div><h3>Oprogramowanie na Macu</h3><p>Menu w stylu ostatnich iPodów Classic, okładki i połączenie z MPD są gotowe. Czekają na Twoje wypróbowanie.</p></div><span>gotowe</span></li>
-<li class="cur"><b>3</b><div><h3>Zamówienie</h3><p>Potwierdzone piny, wymiary i wysyłka do Polski, potem zakupy.</p></div><span>następne</span></li>
+<li class="cur"><b>3</b><div><h3>Zamówienie</h3><p>Lista i okablowanie są gotowe, wysyłka do Polski potwierdzona. Zamawiasz Ty.</p></div><span>teraz</span></li>
 <li><b>4</b><div><h3>Prototyp na biurku</h3><p>20 zimnych startów z baterii, po godzinie FLAC 16/44,1 i 24/96 bez trzasków, zmierzony pobór prądu.</p></div><span>później</span></li>
 <li><b>5</b><div><h3>Kółko, ekran i import</h3><p>Album da się wybrać samym kółkiem, a 20 wyłączeń nie psuje karty.</p></div><span>później</span></li>
 <li><b>6</b><div><h3>Bluetooth</h3><p>AirPods Pro 2 grają godzinę, a po rozłączeniu muzyka się zatrzymuje.</p></div><span>później</span></li>
 <li><b>7</b><div><h3>Obudowa</h3><p>Oba tyły pasują do wspólnego przodu i nic nie naciska na ogniwo. Drukuje znajomy.</p></div><span>później</span></li>
 </ol></div></section>
 
-<section id="czesci" class="alt"><div class="in"><h2>Części: ok. 370 zł za komplet</h2>
-<p>Z jednym ogniwem, bez karty, obudowy i wysyłki. Ceny i stany z 19.12.2026, tylko sklepy europejskie.</p>
-<table class="stack"><thead><tr><th>Część</th><th>Sklep</th><th>Cena</th><th>Dostępność</th></tr></thead><tbody>
-<tr><td>Raspberry Pi Zero 2 WH</td><td><a href="https://www.berrybase.de/en/raspberry-pi-zero-2-wh">BerryBase, Niemcy</a></td><td class="n">23,90 €</td><td>ponad 100 szt., limit 1 na klienta</td></tr>
-<tr><td>Kółko ANO na płytce <small>34,4 mm średnicy, 6 mm wysokości</small></td><td><a href="https://www.berrybase.de/en/search?search=ADA6311">BerryBase</a></td><td class="n">11,30 €</td><td>6 szt.</td></tr>
-<tr><td>DAC Pico Audio Pack <small>PCM5100A, wzmacniacz słuchawkowy, 3,5 mm</small></td><td><a href="https://www.berrybase.de/en/raspberry-pi-pico-audio-pack-line-out-and-headphone-amplifier">BerryBase</a></td><td class="n">18,50 €</td><td>10 szt.</td></tr>
-<tr><td>Ładowarka USB-C bq25185</td><td><a href="https://www.berrybase.de/en/adafruit-bq25185-charger-voltage-converter-for-batteries-from-500mah-jst-ph-2-pin-usb-dc-solar-5v-1a">BerryBase</a></td><td class="n">8,90 €</td><td>32 szt.</td></tr>
-<tr><td>Ekran IPS 2,4″, 240 × 320</td><td><a href="https://botland.com.pl/wyswietlacze-ips/22444-wyswietlacz-lcd-24-240x320px-spi-65k-rgb-do-raspberry-pi-arduino-stm32-waveshare-18366.html">Botland, Polska</a></td><td class="n">49,90 zł</td><td>od ok. 23.12</td></tr>
-<tr><td>Ogniwo 2500 mAh, cienka</td><td><a href="https://www.berrybase.de/en/lp-785060-lithium-polymer-lipo-battery-3.7v-2500mah-with-2-pin-jst-connector">BerryBase</a></td><td class="n">7,70 €</td><td><span class="no">chwilowo brak</span></td></tr>
-<tr><td>Ogniwo 3000 mAh, grubsza</td><td><a href="https://www.berrybase.de/en/soldered-li-ion-akku-lithium-polymer-605080-3-7v-3000mah-mit-2-pin-jst-stecker">BerryBase</a></td><td class="n">12,00 €</td><td><span class="no">chwilowo brak</span></td></tr>
-</tbody></table></div></section>
+<section id="czesci" class="alt"><div class="in"><h2>Lista zakupów: ok. 510 zł</h2>
+<p>Dwa koszyki, z wysyłką, kartą do testów i miernikiem. Bez karty i miernika ok. 440 zł. Ceny i stany z 19.12.2026, euro po 4,447 zł (NBP).</p>
+<p>Odhaczenia zapamiętuje tylko ta przeglądarka. Żadnej z tych rzeczy jeszcze nie zamówiono.</p>
+<h3 class="shop">1. BerryBase, Niemcy</h3>
+<p>Zamów najpierw: kółek i DAC-ów zostało niewiele.</p>
+<table class="stack buy"><thead><tr><th>Część</th><th>Sklep</th><th>Cena</th><th>Dostępność</th></tr></thead><tbody>
+<tr><td><label><input type="checkbox" id="k-pi"><span>Raspberry Pi Zero 2 WH<small>komputer z wlutowanymi pinami</small></span></label></td><td><a href="https://www.berrybase.de/en/raspberry-pi-zero-2-wh">otwórz</a></td><td class="n">23,90 €</td><td>ponad 100 szt., limit 1</td></tr>
+<tr><td><label><input type="checkbox" id="k-ano"><span>Kółko Adafruit ANO na płytce<small>nr 6311, 34,4 mm średnicy</small></span></label></td><td><a href="https://www.berrybase.de/en/search?search=ADA6311">otwórz</a></td><td class="n">11,30 €</td><td><span class="no">tylko 6 szt.</span></td></tr>
+<tr><td><label><input type="checkbox" id="k-dac"><span>DAC Pico Audio Pack<small>PCM5100A, wzmacniacz słuchawkowy, 3,5 mm</small></span></label></td><td><a href="https://www.berrybase.de/en/raspberry-pi-pico-audio-pack-line-out-and-headphone-amplifier">otwórz</a></td><td class="n">18,50 €</td><td><span class="no">tylko 10 szt.</span></td></tr>
+<tr><td><label><input type="checkbox" id="k-ekran"><span>Ekran Waveshare 2,4″<small>240 × 320, ILI9341, z kablem 20 cm</small></span></label></td><td><a href="https://www.berrybase.de/en/waveshare-2-4-lcd-displaymodul-240x320-pixel-4-draht-spi-ili9341-tft-65k-rgb-3-3-5v">otwórz</a></td><td class="n">11,90 €</td><td>68 szt.</td></tr>
+<tr><td><label><input type="checkbox" id="k-lad"><span>Ładowarka bq25185 z wyjściem 5 V<small>nr 6106, USB-C</small></span></label></td><td><a href="https://www.berrybase.de/en/adafruit-bq25185-charger-voltage-converter-for-batteries-from-500mah-jst-ph-2-pin-usb-dc-solar-5v-1a">otwórz</a></td><td class="n">8,90 €</td><td>32 szt.</td></tr>
+<tr><td><label><input type="checkbox" id="k-mf"><span>Przewody męsko-żeńskie, 40 szt.<small>do DAC-a</small></span></label></td><td><a href="https://www.berrybase.de/en/search?search=jumper+dupont+cable+female+male">otwórz</a></td><td class="n">1,60 €</td><td>ponad 100 szt.</td></tr>
+<tr><td><label><input type="checkbox" id="k-ff"><span>Przewody żeńsko-żeńskie, 40 szt.<small>do kółka i zasilania</small></span></label></td><td><a href="https://www.berrybase.de/en/search?search=40pin+jumper+dupont+cable+female+female">otwórz</a></td><td class="n">1,60 €</td><td>ponad 100 szt.</td></tr>
+<tr><td><label><input type="checkbox" id="k-ph"><span>Przedłużacz JST-PH 2 pin<small>do przecięcia: połowę z wtykiem lutujesz do gniazda od ogniwa</small></span></label></td><td><a href="https://www.berrybase.de/en/extension-cable-2-pin-jst-ph-2.0mm-male-female-awg24-50cm">otwórz</a></td><td class="n">0,90 €</td><td>ponad 100 szt.</td></tr>
+<tr><td><label><input type="checkbox" id="k-pin"><span>Listwa kołkowa 20 pin<small>do wlutowania w płytkę kółka</small></span></label></td><td><a href="https://www.berrybase.de/en/male-connector-1x-20-pin-rm-2.54-straight">otwórz</a></td><td class="n">0,20 €</td><td>ponad 100 szt.</td></tr>
+</tbody><tfoot><tr><td>Części</td><td></td><td class="n">78,80 €</td><td></td></tr><tr><td>Wysyłka DHL do Polski</td><td></td><td class="n">9,90 €</td><td>za darmo od 250 €</td></tr><tr><td><b>Razem</b></td><td></td><td class="n"><b>88,70 €</b></td><td>ok. 394 zł</td></tr></tfoot></table>
+<h3 class="shop">2. Botland, Polska</h3>
+<table class="stack buy"><thead><tr><th>Część</th><th>Sklep</th><th>Cena</th><th>Dostępność</th></tr></thead><tbody>
+<tr><td><label><input type="checkbox" id="k-akb"><span>Ogniwo Akyga 2600 mAh<small>90 × 42 × 6,5 mm, z zabezpieczeniem PCM</small></span></label></td><td><a href="https://botland.com.pl/akumulatory-li-pol-1s-37v/15642-akumulator-li-pol-akyga-2600mah-1s-37v-zlacze-jst-bec-gniazdo-90x42x6mm-5904422343637.html">otwórz</a></td><td class="n">33,90 zł</td><td>dostępne</td></tr>
+<tr><td><label><input type="checkbox" id="k-sd"><span>Karta microSD 64 GB z czytnikiem<small>Goodram M1A4, do testów; pomiń, jeśli masz wolną</small></span></label></td><td><a href="https://botland.com.pl/karty-pamieci-microsd-sd/6948-goodram-all-in-one-m1a4-karta-pamieci-microsd-64gb-100-mbs-klasa-10-adapter-czytnik-otg-5908267930281.html">otwórz</a></td><td class="n">55,90 zł</td><td>dostępna</td></tr>
+<tr><td><label><input type="checkbox" id="k-mier"><span>Miernik Rebel RB-830<small>konieczny przed podłączeniem ogniwa; pomiń, jeśli masz</small></span></label></td><td><a href="https://botland.com.pl/mierniki-uniwersalne/18397-miernik-uniwersalny-rebel-rb-830-5901890058087.html">otwórz</a></td><td class="n">17,90 zł</td><td>dostępny</td></tr>
+</tbody><tfoot><tr><td>Części</td><td></td><td class="n">107,70 zł</td><td></td></tr><tr><td>Wysyłka</td><td></td><td class="n">od 8,99 zł</td><td></td></tr><tr><td><b>Razem</b></td><td></td><td class="n"><b>ok. 117 zł</b></td><td>samo ogniwo z wysyłką: ok. 43 zł</td></tr></tfoot></table>
+<div class="two">
+<div><h3 class="shop">Sprawdź, czy masz w domu</h3><ul><li>lutownica i cyna, do listwy pinów i przejściówki</li><li>koszulki termokurczliwe, do izolacji lutów przy ogniwie</li><li>zasilacz 5 V / 2,5 A z wtykiem micro-USB, do pierwszych testów bez ogniwa</li><li>zasilacz i kabel USB-C, do ładowania</li><li>czytnik kart, jeśli bierzesz inną kartę niż z listy</li></ul></div>
+<div><h3 class="shop">Tego jeszcze nie kupuj</h3><ul><li>Duża karta na muzykę: dopiero gdy prototyp zagra.</li><li>Ogniwo do cienkiej wersji: 2500 mAh w BerryBase jest wyprzedane.</li><li>Druk obudowy i śrubki: po zmierzeniu prawdziwych części.</li><li>Ogniwo Akyga 2100 mAh z Botlandu: opis podaje prądy jak dla 1500 mAh, więc pojemność jest niepewna.</li></ul></div>
+</div>
+</div></section>
 
 <div class="in two">
 <section id="decyzje"><h2>Decyzje</h2><dl>
@@ -104,8 +126,8 @@ footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 <dt>Tylko europejskie sklepy</dt><dd>Przez to odpadł DAC InnoMaker Mini.</dd>
 </dl></section>
 <section id="otwarte"><h2>Otwarte sprawy</h2><dl>
-<dt>Brakuje ogniw</dt><dd>Nie ma jeszcze pasującego ogniwa dostępnego z potwierdzoną wysyłką do Polski.</dd>
-<dt>Wymiary ogniwa 3000 mAh</dt><dd>Sklep i producent podają różne. Obudowę rysujemy po zmierzeniu kupionej sztuki.</dd>
+<dt>Ogniwo do cienkiej wersji</dt><dd>Pasujące są wyprzedane. Prototyp i grubsza wersja ruszają na 2600 mAh z Botlandu.</dd>
+<dt>Złącze ogniwa</dt><dd>Ma raster 2,54 mm, a ładowarka JST-PH. Potrzebna jest przejściówka i sprawdzenie biegunów miernikiem.</dd>
 <dt>Start z baterii</dt><dd>Przetwornica może się wyłączyć przy nagłym poborze. To pierwszy test prototypu.</dd>
 <dt>DAC z płytki dla Pico</dt><dd>Trzeba go połączyć z Pi Zero przewodami i sprawdzić sterownik.</dd>
 <dt>Grubość 17 mm</dt><dd>Nieznana jest jeszcze wysokość ekranu i DAC-a po usunięciu złączy.</dd>
@@ -113,13 +135,15 @@ footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 </dl></section>
 </div>
 </main>
-<footer><div class="in"><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/specs/2026-12-19-diypod-design.md">Pełny projekt w prywatnym repo</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/plans/2026-12-19-diypod.md">Plan wykonania</a></p><p>Stan na 19.12.2026. Projekt recenzował Codex.</p></div></footer>
+<footer><div class="in"><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/specs/2026-12-19-diypod-design.md">Pełny projekt w prywatnym repo</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/plans/2026-12-19-diypod.md">Plan wykonania</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/hardware/wiring.md">Okablowanie</a></p><p>Stan na 19.12.2026. Projekt recenzował Codex.</p></div></footer>
 
 <script>{
 const a=[...document.querySelectorAll('.scr a')],$=i=>document.getElementById(i);let n=0;
 const go=d=>{n=(n+d+a.length)%a.length;a.forEach((e,i)=>e.classList.toggle('on',i===n))};
 $('up').addEventListener('click',()=>go(-1));
 $('down').addEventListener('click',()=>go(1));
+document.querySelectorAll('.buy input').forEach(e=>{try{e.checked=localStorage.getItem(e.id)==='1'}catch{}
+e.addEventListener('change',()=>{try{localStorage.setItem(e.id,e.checked?'1':'')}catch{}})});
 $('ok').addEventListener('click',()=>document.querySelector(a[n].getAttribute('href')).scrollIntoView());
 }</script>
 </body></html>

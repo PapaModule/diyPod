@@ -38,8 +38,8 @@ Użytkownik chce obu wersji **[U]**. Powstaje jeden komplet elektroniki, wspóln
 
 | | Cienka | Grubsza |
 |---|---|---|
-| Grubość | ok. 17 mm [?] | ok. 22 mm [?] |
-| Ogniwo | 2000–2500 mAh obok elektroniki | ok. 3000 mAh w osobnej warstwie |
+| Grubość | ok. 17 mm [?] | ok. 23 mm [?] |
+| Ogniwo | 2000–2500 mAh obok elektroniki | 2600 mAh w osobnej warstwie |
 | Granie (szacunek) | 2,5–5 h | 4–6 h |
 | Front | ok. 75 × 115 mm | ok. 75 × 115 mm |
 
@@ -67,15 +67,16 @@ Budżet grubości wersji cienkiej: ścianka 1,5 + ekran lub kółko 7 + elektron
 | Kółko, zapas | samo ANO (5001) | Botland (PL), 44,90 zł, dostępne |
 | DAC | Pimoroni Pico Audio Pack (PCM5100A + PAM8908), 53 × 29 × 11 mm | BerryBase, 18,50 €, 10 szt. |
 | DAC, plan B | Raspberry Pi DAC Pro (PCM5242 + TPA6133A), 58 × 65 mm | Botland, 123,90 zł, dostępny |
-| Ekran | Waveshare IPS 2,4″, 240×320, SPI (18366) | Botland, 49,90 zł, od ok. 23.12 |
+| Ekran | Waveshare IPS 2,4″, 240×320, SPI (18366) | BerryBase, 11,90 €, 68 szt. (Botland: brak na stanie) |
 | Ładowarka | Adafruit bq25185 z wyjściem 5 V / 1 A (6106) | BerryBase, 8,90 €, 32 szt. |
 | Ogniwo, cienka | 2000 mAh, 60 × 40 × 6,4 mm (EREMIT 654060) | brak na stanie; EREMIT nie wysyła do osób prywatnych w Polsce |
 | Ogniwo, cienka | 2500 mAh, 60,5 × 50 × 7,8 mm (LP-785060) | BerryBase, 7,70 €, chwilowo brak |
-| Ogniwo, grubsza | 3000 mAh, 81 × 50 × 5,7 mm (Soldered) | BerryBase, 12,00 €, chwilowo brak |
+| Ogniwo, prototyp i grubsza | 2600 mAh, 90 × 42 × 6,5 mm, PCM, złącze 2,54 mm (Akyga) | Botland, 33,90 zł, dostępne |
+| Ogniwo, grubsza, zamiennik | 3000 mAh, 81 × 50 × 5,7 mm (Soldered) | BerryBase, 12,00 €, chwilowo brak |
 
-Koszt: ok. 370 zł z jednym ogniwem, bez karty, obudowy i wysyłki. Według recenzji Codexa BerryBase wysyła do Polski za 9,90 €; przed zamówieniem sprawdzamy to w koszyku, osobno dla ogniw Li-Po. **[?]**
+Koszt: ok. 440 zł z ogniwem i wysyłką, bez karty i obudowy. BerryBase wysyła do krajów UE za 9,90 € ([warunki](https://www.berrybase.de/en/footer/information/payment-dispatch/)). Pełna lista zakupów jest w `dashboard/index.html`, a połączenia w `hardware/wiring.md`.
 
-**Ogniwa to dziś główny brak.** Żadne z pasujących nie jest potwierdzone jako dostępne z wysyłką do Polski. Dla ogniwa 3000 mAh sklep podaje 81,1 × 49,8 × 5,7 mm, a karta producenta maks. 62,5 × 50,5 × 7,55 mm. Kieszeń na ogniwo projektujemy dopiero po zmierzeniu kupionego egzemplarza.
+**Ogniwo.** Na prototyp i do grubszej wersji bierzemy 2600 mAh z Botlandu: ok. 3,5–5 h grania i ok. 23 mm grubości (szacunek). Złącze nie pasuje do ładowarki, więc potrzebna jest przejściówka. Ogniwo do cienkiej wersji nadal jest niedostępne. Dla ogniwa 3000 mAh sklep podaje 81,1 × 49,8 × 5,7 mm, a karta producenta maks. 62,5 × 50,5 × 7,55 mm. Kieszeń na ogniwo projektujemy dopiero po zmierzeniu kupionego egzemplarza.
 
 **DAC.** Pico Audio Pack ma wzmacniacz słuchawkowy, gniazdo 3,5 mm i nie ma RCA. Jest zrobiony pod Raspberry Pi Pico, więc łączymy go z Pi Zero przewodami (I²S, 5 V na VSYS, masa). Wyciszenie jest aktywne stanem niskim i ma podciąganie na płytce, więc domyślnie zostaje niepodłączone. Sterownik `hifiberry-dac` powinien pasować, bo układ nie wymaga konfiguracji przez I²C; sprawdzamy to na prototypie. **[?]** Głośność reguluje MPD.
 

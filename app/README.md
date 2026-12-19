@@ -1,0 +1,27 @@
+# Aplikacja diyPod
+
+Środowisko (raz):
+
+```bash
+cd ~/diyPod/app
+uv venv --managed-python --python 3.11 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+Symulator na Macu, z przykładową biblioteką i bez dźwięku:
+
+```bash
+cd ~/diyPod/app && .venv/bin/python -m diypod.sim
+```
+
+| Klawisz | Kółko |
+|---|---|
+| strzałki góra i dół albo kółko myszy | obrót |
+| Enter | środek |
+| Esc | góra (wstecz) |
+| strzałki lewo i prawo | poprzedni i następny utwór |
+| spacja | dół (play i pauza) |
+
+Ekran gaśnie po 15 s; pierwszy klawisz tylko go budzi.
+
+Testy: `.venv/bin/python -m pytest -q`

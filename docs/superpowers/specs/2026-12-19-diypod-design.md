@@ -40,7 +40,7 @@ Użytkownik chce obu wersji **[U]**. Powstaje jeden komplet elektroniki, wspóln
 |---|---|---|
 | Grubość | ok. 17 mm [?] | ok. 23 mm [?] |
 | Ogniwo | 2000–2500 mAh obok elektroniki | 2600 mAh w osobnej warstwie |
-| Granie (szacunek) | 2,5–5 h | 4–6 h |
+| Granie (szacunek) | 2,5–5 h | 3,5–5 h |
 | Front | ok. 75 × 115 mm | ok. 75 × 115 mm |
 
 Czas pracy liczony przy założeniu 68–81% użytecznej energii ogniwa i średnim poborze 1,5–2 W. Trzeba go zmierzyć na prototypie.

@@ -113,14 +113,15 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 
 - Raspberry Pi OS Lite, bez pulpitu.
 - **MPD** odtwarza i indeksuje bibliotekę, grając prosto na DAC przez ALSA. FLAC obsługuje natywnie, ALAC przez FFmpeg. **[?]**
-- **Interfejs** w Pythonie we własnym środowisku: Artyści, Albumy, Utwory, Teraz odtwarzane, Bluetooth, Importuj, Wyłącz.
+- **Interfejs** w Pythonie we własnym środowisku: Artyści, Albumy, Utwory, Losuj utwory, Teraz odtwarzane, Bluetooth, Importuj, Wyłącz.
+- **Wygląd** jak w ostatnich iPodach Classic ([instrukcja Apple](https://cdsassets.apple.com/live/6GJYWVAV/user/ma1195_ipod_classic_160gb_user_guide.pdf), s. 8 i 24): białe tło, szary pasek tytułu, niebieskie zaznaczenie, menu główne podzielone na pół z okładką. Bez animacji okładek, Cover Flow, wyszukiwania i przewijania utworu. **[U]**
 - **Bluetooth** (BlueZ i PipeWire) dochodzi dopiero po działającym torze przewodowym. Wyjście wybiera użytkownik w menu; naraz gra jedno.
 - AirPods Pro 2 obsługują SBC i AAC. SBC powinien działać od razu; dostępność AAC zależy od wydania systemu, więc sprawdzamy ją w konkretnym obrazie. Są zgłoszenia braku dźwięku, więc wymaga to testu. Domowy DAC: LDAC lub aptX, jeśli odbiornik je obsługuje. **[?]**
-- Kółko: obrót zmienia pozycję na liście albo głośność, środek wybiera, góra cofa, lewo i prawo zmieniają utwór, dół to play i pauza. **[P]**
+- Kółko: obrót zmienia pozycję na liście albo głośność, środek wybiera, góra cofa, lewo i prawo zmieniają utwór, dół to play i pauza. **[P]** Szybkie kręcenie na długiej liście skacze po literach, a przytrzymanie góry wraca do menu głównego. **[U]**
 
 ### Karta
 
-- System na partycji tylko do odczytu, muzyka na partycji exFAT. Baza MPD, ustawienia i parowania Bluetooth są na małej partycji zapisywalnej ext4, a logi w pamięci RAM.
+- System na partycji tylko do odczytu, muzyka na partycji exFAT. Baza MPD, ustawienia, pomniejszone okładki i parowania Bluetooth są na małej partycji zapisywalnej ext4, a logi w pamięci RAM.
 - Muzyka jest zapisywalna tylko w trybie **Importuj**: montowanie do zapisu, kopiowanie przez Wi‑Fi, synchronizacja, powrót do odczytu, odświeżenie bazy.
 - Kartę można też wyjąć i wgrać pliki czytnikiem, ale tylko po pełnym wyłączeniu.
 

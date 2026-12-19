@@ -18,9 +18,11 @@ cd ~/diyPod/app && .venv/bin/python -m diypod.sim
 |---|---|
 | strzałki góra i dół albo kółko myszy | obrót |
 | Enter | środek |
-| Esc | góra (wstecz) |
+| Esc, przytrzymany: menu główne | góra (wstecz) |
 | strzałki lewo i prawo | poprzedni i następny utwór |
 | spacja | dół (play i pauza) |
+
+Szybkie kręcenie (albo przytrzymana strzałka) na liście od 20 pozycji skacze po literach.
 
 Ekran gaśnie po 15 s; pierwszy klawisz tylko go budzi.
 

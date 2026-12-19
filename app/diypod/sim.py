@@ -4,12 +4,16 @@ import tkinter
 from PIL import Image, ImageTk
 
 from diypod.fake import FakePlayer, FakeSystem
-from diypod.menu import Event, Menu
+from diypod.menu import Event, Menu, NowView
 from diypod.render import render
 
-KEYS = {"<Up>": Event.CCW, "<Down>": Event.CW, "<Return>": Event.SELECT,
-        "<Left>": Event.PREV, "<Right>": Event.NEXT, "<space>": Event.PLAY}
+KEYS = {"<Return>": Event.SELECT, "<Left>": Event.PREV, "<Right>": Event.NEXT, "<space>": Event.PLAY}
 TICK_MS = 500
+
+
+def rotation(up: bool, view) -> Event:
+    """W górę: poprzedni wiersz, ale głośniej. Na urządzeniu głośniej to zawsze obrót w prawo."""
+    return Event.CW if up == isinstance(view, NowView) else Event.CCW
 
 
 def build(root: tkinter.Tk) -> Menu:
@@ -48,7 +52,9 @@ def build(root: tkinter.Tk) -> Menu:
     root.bind("<KeyRelease-Escape>", lambda _: back(False))
     for key, event in KEYS.items():
         root.bind(key, lambda _, event=event: send(event))
-    root.bind("<MouseWheel>", lambda e: send(Event.CCW if e.delta > 0 else Event.CW))
+    root.bind("<Up>", lambda _: send(rotation(True, menu.view())))
+    root.bind("<Down>", lambda _: send(rotation(False, menu.view())))
+    root.bind("<MouseWheel>", lambda e: send(rotation(e.delta > 0, menu.view())))
     root.title("diyPod – strzałki, Enter, Esc, spacja")
     tick()
     return menu

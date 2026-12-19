@@ -16,7 +16,7 @@ cd ~/diyPod/app && .venv/bin/python -m diypod.sim
 
 | Klawisz | Kółko |
 |---|---|
-| strzałki góra i dół albo kółko myszy | obrót |
+| strzałki góra i dół albo kółko myszy | obrót; przy odtwarzaniu w górę jest głośniej |
 | Enter | środek |
 | Esc, przytrzymany: menu główne | góra (wstecz) |
 | strzałki lewo i prawo | poprzedni i następny utwór |

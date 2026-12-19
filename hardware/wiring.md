@@ -14,7 +14,7 @@ Numery BCM i fizyczne piny złącza Raspberry Pi Zero 2 WH. Sprawdź wszystko mi
 
 **Biegunowość:** nie ma jednego standardu kolorów ani kolejności w złączu. Przed pierwszym podłączeniem zmierz napięcie na wtyku przejściówki i porównaj z oznaczeniem + i − na ładowarce. Odwrócone ogniwo może zniszczyć płytkę i zapalić się.
 
-Podczas budowy zasilaj Pi albo z ładowarki, albo przez gniazdo micro-USB, nigdy z obu naraz. Pierwsze testy rób na zasilaczu 5 V / 2,5 A. Ładowarka daje najwyżej 1 A i może się wyłączyć przy nagłym poborze, więc start z baterii to osobny test.
+Podczas budowy zasilaj Pi albo z ładowarki, albo przez gniazdo micro-USB, nigdy z obu naraz. Pierwsze testy rób na ładowarce 5 V / 2,5 A z kablem do micro-USB. Przy ładowarce USB-C użyj gotowego kabla USB-C → micro-USB: tanie przejściówki z gniazdem USB-C często nie mają rezystorów na linii CC i taka ładowarka nie poda napięcia. Gotowe urządzenie ładuje się przez USB-C na płytce ładowarki. Ładowarka daje najwyżej 1 A i może się wyłączyć przy nagłym poborze, więc start z baterii to osobny test.
 
 ## DAC Pico Audio Pack
 

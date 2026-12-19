@@ -77,7 +77,7 @@ Koszt: ok. 370 zł z jednym ogniwem, bez karty, obudowy i wysyłki. Według rece
 
 **Ogniwa to dziś główny brak.** Żadne z pasujących nie jest potwierdzone jako dostępne z wysyłką do Polski. Dla ogniwa 3000 mAh sklep podaje 81,1 × 49,8 × 5,7 mm, a karta producenta maks. 62,5 × 50,5 × 7,55 mm. Kieszeń na ogniwo projektujemy dopiero po zmierzeniu kupionego egzemplarza.
 
-**DAC.** Pico Audio Pack ma wzmacniacz słuchawkowy, gniazdo 3,5 mm i nie ma RCA. Jest zrobiony pod Raspberry Pi Pico, więc łączymy go z Pi Zero przewodami (I²S, zasilanie, wyciszenie). Sterownik `hifiberry-dac` powinien pasować, bo układ nie wymaga konfiguracji przez I²C; sprawdzamy to na prototypie. **[?]** Głośność reguluje MPD.
+**DAC.** Pico Audio Pack ma wzmacniacz słuchawkowy, gniazdo 3,5 mm i nie ma RCA. Jest zrobiony pod Raspberry Pi Pico, więc łączymy go z Pi Zero przewodami (I²S, 5 V na VSYS, masa). Wyciszenie jest aktywne stanem niskim i ma podciąganie na płytce, więc domyślnie zostaje niepodłączone. Sterownik `hifiberry-dac` powinien pasować, bo układ nie wymaga konfiguracji przez I²C; sprawdzamy to na prototypie. **[?]** Głośność reguluje MPD.
 
 Plan B, DAC Pro, ma lepszy układ, ale jest dwa razy większy i wymusza grubszą obudowę.
 
@@ -93,7 +93,7 @@ Przydział omija piny obu DAC-ów, więc przewody ekranu i kółka zostają bez 
 |---|---|
 | I²C (tylko DAC Pro) | 2, 3 |
 | I²S (DAC) | 18, 19, 21; 20 zarezerwowany |
-| Wyciszenie | 6 (Pico Audio Pack) albo 27 (DAC Pro) |
+| Wyciszenie | 6 (Pico Audio Pack, opcjonalnie) albo 27 (DAC Pro) |
 | Ekran SPI | CS 8, MOSI 10, SCLK 11, DC 25, reset 24, podświetlenie 13 |
 | Kółko | enkoder 5 i 12, środek 16, kierunki 4, 17, 22, 23 |
 | Wolne | 7, 9, 14, 15, 26 |
@@ -105,6 +105,7 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 - USB-C → bq25185 → 5 V → Pi. Odtwarzanie działa podczas ładowania.
 - Przetwornica może się wyłączyć, gdy obciążenie ponad 200 mA pojawi się nagle. Dlatego zimny start z baterii jest pierwszym testem prototypu. Jeśli nie przejdzie, zmieniamy przetwornicę przed projektem obudowy.
 - Wyłączanie: system zamyka się sam, a dopiero potem odcinane jest zasilanie. Sposób odcięcia dobieramy na prototypie: wejście enable przetwornicy albo suwak.
+- Ekran gaśnie po 15 s bez ruchu, a Wi‑Fi działa tylko podczas importu. Pierwszy ruch kółka tylko budzi ekran. **[P]**
 - Ogniwo musi mieć zabezpieczenie przed zwarciem, przeładowaniem i nadmiernym rozładowaniem. Przed podłączeniem sprawdzamy polaryzację wtyczki miernikiem.
 - W obudowie ogniwo ma zapas miejsca na puchnięcie i nie dotyka ostrych krawędzi ani końcówek lutów.
 
@@ -158,4 +159,4 @@ Biblioteka do rysowania ekranu, wygląd menu, sposób montażu partycji tylko do
 
 ## Recenzje
 
-Codex ocenił projekt dwa razy 19.12.2026. Po drugiej recenzji: zmieniony DAC, opisany układ Pi i DAC obok siebie, ostrożniejszy zapis o 17 mm, rozbieżność wymiarów ogniwa, miejsce zapisu ustawień, szersze testy zasilania. Wersji po tych poprawkach jeszcze nie oceniał.
+Codex ocenił projekt dwa razy, a plan wykonania z nowym DAC-em raz, 19.12.2026. Po drugiej recenzji: zmieniony DAC, opisany układ Pi i DAC obok siebie, ostrożniejszy zapis o 17 mm, rozbieżność wymiarów ogniwa, miejsce zapisu ustawień, szersze testy zasilania. Po trzeciej: zasilanie i wyciszenie DAC-a według schematu Pimoroni, pełna konfiguracja ekranu, testy baterii niezależne od reszty.

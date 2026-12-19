@@ -8,8 +8,8 @@ function showCase(canvas, data, screenUrl) {
   sun.position.set(-120, 180, 260);
   scene.add(sun);
   // o ile każda warstwa odsuwa się przy rozłożeniu
-  const layer = { "przód": 92, "ekran": 44, "kółko": 44, "Raspberry Pi": 0, "DAC": 0, "ładowarka": 0, "ogniwo": -34, "tył": -74 };
-  const state = { kind: "thin", open: 1, yaw: -0.85, pitch: 0.35 };
+  const layer = { "przód": 88, "ekran": 44, "kółko": 44, "DAC": 44, "Raspberry Pi": -14, "ładowarka": -14, "ogniwo": -14, "tył": -62 };
+  const state = { kind: "24", open: 1, yaw: -0.85, pitch: 0.35 };
   const add = (name, mesh) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(mesh.v, 3));
@@ -35,14 +35,14 @@ function showCase(canvas, data, screenUrl) {
   };
   const build = () => {
     root.clear();
-    add("przód", data.front);
-    for (const [name, mesh] of Object.entries(data[state.kind])) {
+    const { screen: [w, h, y], parts } = data.versions[state.kind];
+    for (const [name, mesh] of Object.entries(parts)) {
       const body = add(name, mesh);
       if (name !== "ekran") continue;
       const image = new THREE.TextureLoader().load(screenUrl, draw);
       image.encoding = THREE.sRGBEncoding;
-      const picture = new THREE.Mesh(new THREE.PlaneGeometry(48.96, 36.72), new THREE.MeshBasicMaterial({ map: image }));
-      picture.position.set(0, 32.36, -1.6);
+      const picture = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: image }));
+      picture.position.set(0, y, -1.6);
       body.add(picture);
     }
     draw();

@@ -32,26 +32,24 @@ Lossless dotyczy wyjścia przewodowego. Kodeki Bluetooth używane w tym projekci
 | Dysk 1,8″ zamiast karty | sentyment | znaleziono maks. 320 GB, pobór prądu, wstrząsy |
 | Gotowa Tangara | istnieje i jest otwarta | to nie własny projekt, dostępność nieznana |
 
-## Dwie wersje, jedna elektronika
+## Dwie wersje: ekran 2,4″ i 2″
 
-Użytkownik chce obu wersji **[U]**. Powstaje jeden komplet elektroniki, wspólny przód i dwa wymienne tyły **[U]**. Drugi komplet elektroniki oznaczałby podwójny koszt.
+Podział na cieńszą i grubszą obudowę został usunięty decyzją użytkownika 19.12.2026. Są dwie wersje zależne od ekranu **[U]**. Różnią się ekranem, ogniwem i obudową; reszta elektroniki i oprogramowanie są wspólne, więc między wersjami można przełożyć części.
 
-| | Cienka | Grubsza |
+| | Ekran 2,4″ | Ekran 2″ |
 |---|---|---|
-| Grubość | ok. 17 mm [?] | ok. 24 mm [?] |
-| Ogniwo | 2600 mAh obok elektroniki | 4000 mAh w osobnej warstwie |
-| Granie (szacunek) | 3,5–5 h | 5–8 h |
-| Front | 80 × 125 mm | 80 × 125 mm |
+| Wymiary | 80 × 116 × 17 mm [?] | 70 × 108 × 17 mm [?] |
+| Obraz | 49 × 37 mm | 41 × 31 mm |
+| Ogniwo | 2600 mAh | 2100 mAh |
+| Granie (szacunek) | 3,5–5 h | 3–4 h |
 
 Czas pracy liczony przy założeniu 68–81% użytecznej energii ogniwa i średnim poborze 1,5–2 W. Trzeba go zmierzyć na prototypie.
 
-**Układ** (wstępny model w `hardware/case/`, rzuty w `dashboard/uklad.svg`): z przodu ekran i pod nim kółko. Za nimi w jednej warstwie po lewej ogniwo 90 × 42 mm, po prawej Pi pionowo z kartą do góry, a na dole DAC i ładowarka z gniazdami w dół. W grubszej wersji elektronika zostaje na miejscu, a ogniwo 80 × 50 × 8 mm leży za Pi. Nigdy nie są podłączone dwa ogniwa naraz.
+**Układ** (wstępny model w `hardware/case/`, rzuty w `dashboard/uklad.svg`): na przodzie od góry ekran, kółko i DAC płasko za licem, gniazdami w dół. Na tyle po lewej Pi pionowo z kartą do góry i pod nim ładowarka z USB‑C w dół, a po prawej ogniwo. Ogniwo kończy się powyżej wysokich gniazd DAC-a. Pod kółkiem zostaje przez to 33 mm gładkiego przodu. **[P]**
 
-Szerokość wymusza płytka ekranu (70,5 mm, obraz 2 mm od jej środka), a długość ogniwo i DAC. Pierwotne 75 × 115 mm nie mieściło ekranu z obrazem na środku.
+**Budżet grubości:** lico 1,5 + kółko 6,1 + folia i luz na puchnięcie 1,1 + ogniwo 6,5 + taśma 0,3 + plecy 1,5 = 17 mm. Wymaga wylutowania listew z DAC-a, złącza z ekranu i zacisku z ładowarki. Wysokości części to szacunki; potwierdzamy je pomiarem. **[?]**
 
-**Budżet grubości** cienkiej: lico 1,5 + ekran lub kółko 6,5 + elektronika lub ogniwo z luzem 7,5 + plecy 1,5 = 17 mm. Wymaga wylutowania listew z DAC-a, złącza z ekranu i zacisku z ładowarki. Wysokości części to szacunki; potwierdzamy je pomiarem. **[?]**
-
-Tył jest pokrywą z ogniwem na cztery śruby M2. Wyłącznik nie jest jeszcze wybrany, miejsce jest po prawej pod Pi. **[P]**
+Połówki łączą cztery śruby M2. Wyłącznik nie jest jeszcze wybrany, miejsce jest na dole po prawej, za DAC-em. **[P]**
 
 ## Sprzęt
 
@@ -62,17 +60,15 @@ Tył jest pokrywą z ogniwem na cztery śruby M2. Wyłącznik nie jest jeszcze w
 | Kółko, zapas | samo ANO (5001) | Botland (PL), 44,90 zł, dostępne |
 | DAC | Pimoroni Pico Audio Pack (PCM5100A + PAM8908), 53 × 29 × 11 mm | BerryBase, 18,50 €, 10 szt. |
 | DAC, plan B | Raspberry Pi DAC Pro (PCM5242 + TPA6133A), 58 × 65 mm | Botland, 123,90 zł, dostępny |
-| Ekran | Waveshare IPS 2,4″, 240×320, SPI (18366) | BerryBase, 11,90 €, 68 szt. (Botland: brak na stanie) |
+| Ekran, wersja 2,4″ | Waveshare 2,4″, 240×320, ILI9341 (18366), płytka 70,5 × 43,3 mm | BerryBase, 11,90 €, 68 szt. (Botland: brak na stanie) |
+| Ekran, wersja 2″ | Waveshare 2″, 240×320, ST7789V (17344), płytka 58 × 35 mm | Eckstein (DE), 14,27 €, dostępny |
 | Ładowarka | Adafruit bq25185 z wyjściem 5 V / 1 A (6106) | BerryBase, 8,90 €, 32 szt. |
-| Ogniwo, cienka | 2000 mAh, 60 × 40 × 6,4 mm (EREMIT 654060) | brak na stanie; EREMIT nie wysyła do osób prywatnych w Polsce |
-| Ogniwo, cienka | 2500 mAh, 60,5 × 50 × 7,8 mm (LP-785060) | BerryBase, 7,70 €, chwilowo brak |
-| Ogniwo, prototyp i cienka | 2600 mAh, 90 × 42 × 6,5 mm, PCM, złącze 2,54 mm (Akyga) | Botland, 33,90 zł, dostępne |
-| Ogniwo, grubsza | 4000 mAh, 80 × 50 × 8 mm (Akyga) | Botland, 39,90 zł, wysyłka ok. 28.12 |
-| Ogniwo, zamiennik | 3000 mAh, 81 × 50 × 5,7 mm (Soldered) | BerryBase, 12,00 €, chwilowo brak |
+| Ogniwo, wersja 2,4″ | 2600 mAh, 90 × 42 × 6,5 mm, PCM, złącze 2,54 mm (Akyga) | Botland, 33,90 zł, dostępne |
+| Ogniwo, wersja 2″ | 2100 mAh, 81,5 × 33 × 6,1 mm, PCM, złącze 2,54 mm (Akyga LP613381) | Electrokit (SE), 169 SEK, 7 szt.; Ropla (PL), 168 szt., bez ceny na stronie |
 
-Koszt: ok. 440 zł z ogniwem i wysyłką, bez karty i obudowy. BerryBase wysyła do krajów UE za 9,90 € ([warunki](https://www.berrybase.de/en/footer/information/payment-dispatch/)). Pełna lista zakupów jest w `dashboard/index.html`, a połączenia w `hardware/wiring.md`.
+Koszt bez karty i obudowy, z wysyłką: ok. 440 zł w wersji 2,4″, ok. 500 zł w wersji 2″ (bez wysyłki ogniwa z Electrokit). BerryBase wysyła do krajów UE za 9,90 € ([warunki](https://www.berrybase.de/en/footer/information/payment-dispatch/)). Pełna lista zakupów jest w `dashboard/index.html`, a połączenia w `hardware/wiring.md`.
 
-**Ogniwo.** Na prototyp i do cienkiej wersji bierzemy 2600 mAh z Botlandu, do grubszej później 4000 mAh. Złącze nie pasuje do ładowarki, więc potrzebna jest przejściówka. Dla ogniwa 3000 mAh sklep podaje 81,1 × 49,8 × 5,7 mm, a karta producenta maks. 62,5 × 50,5 × 7,55 mm. Kieszeń na ogniwo projektujemy dopiero po zmierzeniu kupionego egzemplarza.
+**Ogniwo.** Złącze nie pasuje do ładowarki, więc potrzebna jest przejściówka. Wymiary ogniw w sklepach i kartach bywają różne, więc kieszeń poprawiamy po zmierzeniu kupionego egzemplarza.
 
 **DAC.** Pico Audio Pack ma wzmacniacz słuchawkowy, gniazdo 3,5 mm i nie ma RCA. Jest zrobiony pod Raspberry Pi Pico, więc łączymy go z Pi Zero przewodami (I²S, 5 V na VSYS, masa). Wyciszenie jest aktywne stanem niskim i ma podciąganie na płytce, więc domyślnie zostaje niepodłączone. Sterownik `hifiberry-dac` powinien pasować, bo układ nie wymaga konfiguracji przez I²C; sprawdzamy to na prototypie. **[?]** Głośność reguluje MPD.
 
@@ -126,7 +122,7 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 
 - Druk 3D u znajomego. **[U]** Pliki STL i STEP powstają z modelu parametrycznego w repo.
 - Kolejno: papierowy szablon 1:1, próbny wydruk PLA/PETG, wersja końcowa.
-- Przód wspólny, tył cienki i tył głębszy mocowane tymi samymi śrubami.
+- Każda wersja ma własny przód i tył, z tego samego modelu parametrycznego.
 - Dostęp z zewnątrz: 3,5 mm, USB‑C, karta microSD, wyłącznik. Nad anteną Pi nie ma metalu.
 
 ## Etapy i warunki przejścia
@@ -136,7 +132,7 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 3. **Prototyp na biurku** – Pi, DAC, ekran, zasilanie. 20 zimnych startów z baterii z podłączonymi wszystkimi częściami i włączonym Wi‑Fi, godzina FLAC bez trzasków, HD 25 grają wystarczająco głośno. Zmierzony pobór i temperatura: po kablu, przy pełnej jasności i podczas ładowania.
 4. **Kółko i interfejs** – album da się wybrać samym kółkiem, RAM wystarcza z prawdziwą biblioteką.
 5. **Bluetooth i import** – AirPods Pro 2 grają, pobór przy Bluetooth i imporcie jest zmierzony, 20 wyłączeń bez błędów karty.
-6. **Obudowa** – oba tyły pasują do wspólnego przodu, nic nie naciska na ogniwo.
+6. **Obudowa** – połówki zamykają się bez siły, nic nie naciska na ogniwo.
 
 Etap obudowy zaczyna się od pomiaru prawdziwych części, nie od wymiarów ze sklepów.
 
@@ -147,7 +143,8 @@ Biblioteka do rysowania ekranu, wygląd menu, sposób montażu partycji tylko do
 ## Źródła
 
 - DAC: [Pico Audio Pack](https://www.berrybase.de/en/raspberry-pi-pico-audio-pack-line-out-and-headphone-amplifier)
-- Ogniwo 3000 mAh: [sklep](https://www.berrybase.de/en/soldered-li-ion-akku-lithium-polymer-605080-3-7v-3000mah-mit-2-pin-jst-stecker), [karta producenta](https://cms.soldered.com/products/333286/documents/soldered-datasheet/333286_soldered-datasheet_2b1ad7.pdf)
+- Ekran 2″: [Waveshare](https://www.waveshare.com/2inch-lcd-module.htm), [Eckstein](https://eckstein-shop.de/WaveShare-240320-General-2inch-IPS-LCD-Display-Module)
+- Ogniwo 2100 mAh: [Electrokit](https://www.electrokit.com/en/battery-lipo-3.7v-2100mah-bec)
 - DAC Pro: [dokumentacja Raspberry Pi](https://www.raspberrypi.com/documentation/accessories/audio.html)
 - Ekran: [Waveshare](https://www.waveshare.com/wiki/2.4inch_LCD_Module)
 - Kółko: [rysunek producenta](https://cdn-shop.adafruit.com/product-files/5001/ANO+Encoder.jpg), [Adafruit](https://learn.adafruit.com/ano-rotary-encoder)
@@ -157,6 +154,8 @@ Biblioteka do rysowania ekranu, wygląd menu, sposób montażu partycji tylko do
 
 ## Recenzje
 
-Wstępną obudowę Codex ocenił dwa razy, 19.12.2026: dodane mocowanie ekranu, prowadzenie na całym obwodzie, cztery śruby zamiast dwóch oraz testy wsuwania części. Te testy wykryły, że tył zahaczał o gniazda przy zamykaniu. Otwarte: próba śrub M2 w plastiku, zasięg anteny obok ogniwa i temperatura.
+Model w dwóch wersjach (2,4″ i 2″) Codex ocenił 19.12.2026: dodane miejsce na taśmę pod ogniwem. Do sprawdzenia na wydruku: wsuwanie DAC-a gniazdami w otwory i pasowanie kołków ładowarki.
+
+Poprzedni model, z cienkim i grubszym tyłem, Codex ocenił dwa razy, 19.12.2026: dodane mocowanie ekranu, prowadzenie na całym obwodzie, cztery śruby zamiast dwóch oraz testy wsuwania części. Te testy wykryły, że tył zahaczał o gniazda przy zamykaniu. Otwarte: próba śrub M2 w plastiku, zasięg anteny obok ogniwa i temperatura.
 
 Codex ocenił projekt dwa razy, a plan wykonania z nowym DAC-em raz, 19.12.2026. Po drugiej recenzji: zmieniony DAC, opisany układ Pi i DAC obok siebie, ostrożniejszy zapis o 17 mm, rozbieżność wymiarów ogniwa, miejsce zapisu ustawień, szersze testy zasilania. Po trzeciej: zasilanie i wyciszenie DAC-a według schematu Pimoroni, pełna konfiguracja ekranu, testy baterii niezależne od reszty.

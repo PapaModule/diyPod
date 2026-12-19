@@ -1,8 +1,8 @@
 # diyPod
 
-Kieszonkowy odtwarzacz muzyki lossless z kółkiem, inspirowany iPodem: Raspberry Pi Zero 2 W, karta microSD, DAC z gniazdem 3,5 mm, Bluetooth, obudowa z druku 3D w dwóch grubościach.
+Kieszonkowy odtwarzacz muzyki lossless z kółkiem, inspirowany iPodem: Raspberry Pi Zero 2 W, karta microSD, DAC z gniazdem 3,5 mm, Bluetooth, obudowa z druku 3D. Dwie wersje: z ekranem 2,4″ i 2″.
 
-Stan: oprogramowanie działa w symulatorze na Macu, obudowa ma wstępny model. Części nie zostały jeszcze kupione.
+Stan: oprogramowanie działa w symulatorze na Macu, obudowa ma wstępne modele. Części nie zostały jeszcze kupione.
 
 ## Jak to jest połączone
 
@@ -12,9 +12,15 @@ Piny i zasady bezpieczeństwa przy ogniwie: [hardware/wiring.md](hardware/wiring
 
 ## Wstępna obudowa
 
-![Złożone urządzenie i jego części rozłożone warstwami](dashboard/obudowa.png)
+![Wersje z ekranem 2,4″ i 2″ oraz większa z nich rozłożona na części](dashboard/obudowa.png)
 
-Wspólny przód 80 × 125 mm i dwa tyły: 17 mm z ogniwem 2600 mAh albo 24 mm z 4000 mAh. To model do przymiarki: grubości części są jeszcze szacunkami. Szczegóły: [hardware/case](hardware/case/README.md).
+| | Ekran 2,4″ | Ekran 2″ |
+|---|---|---|
+| Wymiary | 80 × 116 × 17 mm | 70 × 108 × 17 mm |
+| Ogniwo | 2600 mAh | 2100 mAh |
+| Granie (szacunek) | 3,5–5 h | 3–4 h |
+
+Reszta elektroniki i oprogramowanie są wspólne. To modele do przymiarki: grubości części są jeszcze szacunkami. Szczegóły: [hardware/case](hardware/case/README.md).
 
 ## Co gdzie jest
 

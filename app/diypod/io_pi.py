@@ -20,6 +20,8 @@ def parse_events(data: bytes) -> list[Event]:
             events += [Event.CW if value > 0 else Event.CCW] * abs(value)
         elif kind == _EV_KEY and value == 1 and code in _KEYS:
             events.append(_KEYS[code])
+        elif kind == _EV_KEY and value == 0 and _KEYS.get(code) is Event.BACK:
+            events.append(Event.BACK_RELEASE)  # menu mierzy, jak długo był wciśnięty
     return events
 
 

@@ -1,6 +1,7 @@
 """Menu sterowane kółkiem: zdarzenie wchodzi, widok wychodzi. Nic tu nie wie o sprzęcie."""
 import random
 import time
+import unicodedata
 from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Callable, Protocol
@@ -8,6 +9,13 @@ from typing import Callable, Protocol
 SLEEP_AFTER = 15.0
 VOLUME_STEP = 2
 IDLE = 0.4  # okładki wczytują się dopiero, gdy kółko stoi, żeby lista się nie zacinała
+HOLD = 0.5  # tyle trzeba przytrzymać „wstecz”, żeby wrócić do menu głównego
+# Skakanie po literach: wartości do sprawdzenia na prawdziwym kółku.
+LETTERS_FROM = 20  # krótszą listę szybciej przewinąć zwyczajnie
+FAST_GAP = 0.1  # sekundy między ząbkami przy szybkim kręceniu
+FAST_RUN = 8  # tyle szybkich ząbków włącza litery
+LETTER_EVERY = 2  # ząbki na jedną literę
+LETTER_HOLD = 0.6  # taka przerwa wyłącza litery
 
 
 class Event(Enum):
@@ -18,6 +26,7 @@ class Event(Enum):
     NEXT = auto()
     PREV = auto()
     PLAY = auto()
+    BACK_RELEASE = auto()
 
 
 class PlayerUnavailable(Exception):
@@ -60,6 +69,17 @@ class BtDevice:
     connected: bool
 
 
+def sort_key(text: str) -> str:
+    """Bez względu na wielkość liter i polskie znaki: Ł obok L."""
+    plain = unicodedata.normalize("NFKD", text.casefold().replace("ł", "l"))
+    return "".join(c for c in plain if not unicodedata.combining(c))
+
+
+def initial(text: str) -> str:
+    first = sort_key(text)[:1].upper()
+    return first if first.isalpha() else "#"
+
+
 class Player(Protocol):
     def artists(self) -> list[str]: ...
     def albums(self, artist: str | None = None) -> list[Album]: ...
@@ -93,6 +113,7 @@ class ListView:
     split: bool = False  # druga połowa ekranu na okładkę
     playing: bool | None = None  # None: nic nie gra
     cover: bytes | None = None
+    letter: str = ""  # niepusta podczas skakania po literach
 
 
 @dataclass(frozen=True)
@@ -109,10 +130,11 @@ class MessageView:
 
 class _List:
     def __init__(self, title: str, items: list[tuple[str, Callable[[], None]]], arrow: bool = False,
-                 split: bool = False, empty: str = "Brak muzyki"):
+                 split: bool = False, letters: bool = False, empty: str = "Brak muzyki"):
         self.title = title
         self.arrow = arrow
         self.split = split
+        self.letters = letters and len(items) >= LETTERS_FROM
         self.rows = tuple(label for label, _ in items)
         self.actions = [action for _, action in items]
         self.empty = empty
@@ -153,10 +175,16 @@ class Menu:
         self._cover: bytes | None = None
         self._cover_track: Track | None = None
         self._want_random_cover = True
+        self._back_since: float | None = None
+        self._turned_at = clock()
+        self._direction = 0
+        self._run = 0  # ząbki pod rząd bez przerwy
+        self._letters = False
         self._stack: list = [_List("diyPod", [
             ("Artyści", self._artists),
             ("Albumy", self._all_albums),
             ("Utwory", self._all_tracks),
+            ("Losuj utwory", self._shuffle),
             ("Teraz odtwarzane", self._show_now),
             ("Bluetooth", self._bluetooth),
             ("Importuj", self._import),
@@ -166,16 +194,27 @@ class Menu:
     # --- wejście i wyjście ---
 
     def handle(self, event: Event) -> None:
+        if event is Event.BACK_RELEASE:
+            self._back_since = None
+            return
         self._last_event = self._clock()
         if not self.awake:
             self.awake = True
             return
+        if event is Event.BACK:
+            self._back_since = self._clock()
         try:
             self._dispatch(event)
         except PlayerUnavailable:
             self._wait_for_player()
 
     def tick(self) -> None:
+        if self._back_since is not None and self._clock() - self._back_since >= HOLD:
+            self._back_since = None
+            if not isinstance(self._top, (_Import, _Off)):
+                del self._stack[1:]
+        if self._clock() - self._turned_at >= LETTER_HOLD:
+            self._letters = False
         if isinstance(self._top, _Import):
             return
         if self._clock() - self._last_event >= SLEEP_AFTER:
@@ -202,7 +241,8 @@ class Menu:
         if not top.rows:
             return MessageView(top.empty)
         return ListView(top.title, top.rows, top.selected, top.arrow, top.split,
-                        self._now.playing if self._now else None, self._cover if top.split else None)
+                        self._now.playing if self._now else None, self._cover if top.split else None,
+                        initial(top.rows[top.selected]) if self._letters else "")
 
     # --- zdarzenia ---
 
@@ -212,6 +252,8 @@ class Menu:
 
     def _dispatch(self, event: Event) -> None:
         top = self._top
+        if event not in (Event.CW, Event.CCW):
+            self._run, self._letters = 0, False
         if isinstance(top, _Off):
             return
         if isinstance(top, _Import):
@@ -231,8 +273,33 @@ class Menu:
             if event is Event.SELECT:
                 top.actions[top.selected]()
             else:
-                step = 1 if event is Event.CW else -1
-                top.selected = min(max(top.selected + step, 0), len(top.rows) - 1)
+                self._turn(top, 1 if event is Event.CW else -1)
+
+    def _turn(self, top: _List, step: int) -> None:
+        gap, self._turned_at = self._clock() - self._turned_at, self._clock()
+        if gap >= LETTER_HOLD or not self._letters and (gap > FAST_GAP or step != self._direction):
+            self._run, self._letters = 0, False
+        self._direction = step
+        self._run += 1
+        self._letters = self._letters or top.letters and self._run > FAST_RUN
+        if not self._letters:
+            top.selected = min(max(top.selected + step, 0), len(top.rows) - 1)
+        elif self._run % LETTER_EVERY == 0:
+            self._jump(top, step)
+
+    @staticmethod
+    def _jump(top: _List, step: int) -> None:
+        """Na początek następnej litery albo poprzedniej; na końcach listy do skrajnego wiersza."""
+        rows, i = top.rows, top.selected
+        last = len(rows) - 1 if step > 0 else 0
+        here = initial(rows[i])
+        while i != last and initial(rows[i]) == here:
+            i += step
+        if step < 0:
+            here = initial(rows[i])
+            while i > 0 and initial(rows[i - 1]) == here:
+                i -= 1
+        top.selected = i
 
     def _wait_for_player(self) -> None:
         if not isinstance(self._top, _Waiting):
@@ -241,7 +308,8 @@ class Menu:
     # --- muzyka ---
 
     def _artists(self) -> None:
-        self._stack.append(_List("Artyści", [(a, lambda a=a: self._albums_of(a)) for a in self._player.artists()], arrow=True))
+        self._stack.append(_List("Artyści", [(a, lambda a=a: self._albums_of(a)) for a in self._player.artists()],
+                                 arrow=True, letters=True))
 
     def _albums_of(self, artist: str) -> None:
         albums = self._player.albums(artist)
@@ -249,16 +317,26 @@ class Menu:
 
     def _all_albums(self) -> None:
         albums = self._player.albums()
-        self._stack.append(_List("Albumy", [(f"{a.name} – {a.artist}", lambda a=a: self._album(a)) for a in albums], arrow=True))
+        self._stack.append(_List("Albumy", [(f"{a.name} – {a.artist}", lambda a=a: self._album(a)) for a in albums],
+                                 arrow=True, letters=True))
 
     def _album(self, album: Album) -> None:
         self._push_tracks(album.name, self._player.tracks(album), lambda t: t.title)
 
     def _all_tracks(self) -> None:
-        self._push_tracks("Utwory", self._player.tracks(), lambda t: f"{t.title} – {t.artist}")
+        self._push_tracks("Utwory", self._player.tracks(), lambda t: f"{t.title} – {t.artist}", letters=True)
 
-    def _push_tracks(self, title: str, tracks: list[Track], label: Callable[[Track], str]) -> None:
-        self._stack.append(_List(title, [(label(t), lambda i=i: self._play(tracks, i)) for i, t in enumerate(tracks)]))
+    def _shuffle(self) -> None:
+        tracks = self._player.tracks()
+        if not tracks:
+            self._stack.append(_Message("Brak muzyki"))
+            return
+        random.shuffle(tracks)
+        self._play(tracks, 0)
+
+    def _push_tracks(self, title: str, tracks: list[Track], label: Callable[[Track], str], letters: bool = False) -> None:
+        items = [(label(t), lambda i=i: self._play(tracks, i)) for i, t in enumerate(tracks)]
+        self._stack.append(_List(title, items, letters=letters))
 
     def _play(self, tracks: list[Track], start: int) -> None:
         self._player.play(tracks, start)

@@ -97,6 +97,9 @@ def _list(img, draw, view: ListView) -> None:
         top = TITLE + (room - size) * visible.start // (len(view.rows) - ROWS)
         draw.rectangle((W - 6, TITLE, W - 1, H), BAR)
         draw.rectangle((W - 5, top + 1, W - 2, top + size - 2), FAINT)
+    if view.letter:
+        draw.rounded_rectangle((W / 2 - 45, H / 2 - 45, W / 2 + 45, H / 2 + 45), 12, INK)
+        draw.text((W / 2, H / 2), view.letter, PAPER, NOTE, anchor="mm")
     if view.split:
         _cover(img, draw, (HALF, 0, W, H), view.cover)
 

@@ -3,7 +3,7 @@ from io import BytesIO
 
 from PIL import Image, ImageDraw
 
-from diypod.menu import Album, BtDevice, Now, PlayerUnavailable, SystemFailed, Track
+from diypod.menu import Album, BtDevice, Now, PlayerUnavailable, SystemFailed, Track, sort_key
 
 _ALBUMS = {
     ("Zespół Żółw", "Gęślą jaźń"): ["Świt nad Łabą", "Źdźbło", "Ćma i żarówka", "Pożegnanie"],
@@ -66,15 +66,17 @@ class FakePlayer:
 
     def artists(self) -> list[str]:
         self._check()
-        return sorted({t.artist for t in self.library})
+        return sorted({t.artist for t in self.library}, key=sort_key)
 
     def albums(self, artist: str | None = None) -> list[Album]:
         self._check()
-        return sorted({Album(t.album, t.artist) for t in self.library if artist in (None, t.artist)}, key=lambda a: a.name)
+        return sorted({Album(t.album, t.artist) for t in self.library if artist in (None, t.artist)}, key=lambda a: sort_key(a.name))
 
     def tracks(self, album: Album | None = None) -> list[Track]:
         self._check()
-        return [t for t in self.library if album is None or Album(t.album, t.artist) == album]
+        if album is None:
+            return sorted(self.library, key=lambda t: sort_key(t.title))
+        return [t for t in self.library if Album(t.album, t.artist) == album]
 
     def play(self, tracks: list[Track], start: int) -> None:
         self._record("play", tracks, start)

@@ -76,3 +76,8 @@ def test_backlight_follows_sleep_and_wake(tmp_path):
     s.update(MessageView("B"), awake=True)
     assert (tmp_path / "bl_power").read_text() == "0"
     assert (tmp_path / "fb").stat().st_size == 320 * 240 * 2
+
+
+def test_only_back_reports_release():
+    data = b"".join(packet(EV_KEY, code, 0) for code in (28, 1, 163, 165, 164))
+    assert parse_events(data) == [Event.BACK_RELEASE]

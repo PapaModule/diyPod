@@ -1,5 +1,5 @@
 from diypod.fake import DEMO, FakePlayer, FakeSystem
-from diypod.menu import BtDevice, Event, ListView, Menu, MessageView, NowView, SystemFailed
+from diypod.menu import BtDevice, Event, ListView, Menu, MessageView, NowView, SystemFailed, Track, initial, sort_key
 
 
 def make(tracks=DEMO, clock=None):
@@ -16,7 +16,7 @@ def go(m, label):
 
 def test_main_menu_rows():
     _, _, m = make()
-    assert m.view().rows == ("Artyści", "Albumy", "Utwory", "Teraz odtwarzane", "Bluetooth", "Importuj", "Wyłącz")
+    assert m.view().rows == ("Artyści", "Albumy", "Utwory", "Losuj utwory", "Teraz odtwarzane", "Bluetooth", "Importuj", "Wyłącz")
 
 
 def test_wheel_stops_at_both_ends():
@@ -386,3 +386,162 @@ def test_demo_covers_are_pictures_and_one_is_missing():
     covers = {t.album: FakePlayer().cover(t) for t in DEMO}
     assert [a for a, c in covers.items() if c is None] == ["Koncert w stodole"]
     assert len({c for c in covers.values() if c}) == 4
+
+
+def test_shuffle_plays_whole_library_in_random_order():
+    p, _, m = make()
+    go(m, "Losuj utwory")
+    name, tracks, start = p.calls[-1]
+    assert (name, start) == ("play", 0) and isinstance(m.view(), NowView)
+    assert tracks != p.tracks() and sorted(tracks, key=lambda t: t.uri) == sorted(DEMO, key=lambda t: t.uri)
+
+
+def test_shuffle_with_empty_library():
+    p, _, m = make([])
+    go(m, "Losuj utwory")
+    assert m.view() == MessageView("Brak muzyki") and p.calls == []
+
+
+def test_demo_lists_are_sorted_like_on_the_device():
+    p = FakePlayer()
+    assert p.artists() == ["Anna Przykładowa", "Nocny Ekspres", "Zespół Żółw"]
+    titles = [t.title for t in p.tracks()]
+    assert titles == sorted(titles, key=sort_key)
+
+
+def test_initial_letter():
+    assert [initial(x) for x in ("Łąka", "świt", "Zorza", "99 balonów", "(Intro)", "")] == ["L", "S", "Z", "#", "#", "#"]
+
+
+TITLES = [f"{letter}{i:02d}" for letter in "ABCDEFGH" for i in range(30)]
+
+
+def long_list(titles=TITLES):
+    clock = Clock()
+    _, _, m = make([Track(t, t, "X", "Y") for t in titles], clock=clock)
+    go(m, "Utwory")
+    clock.now += 5
+    return m, clock
+
+
+def spin(m, clock, n, event=Event.CW, gap=0.03):
+    for _ in range(n):
+        clock.now += gap
+        m.handle(event)
+
+
+def test_slow_wheel_moves_row_by_row():
+    m, clock = long_list()
+    spin(m, clock, 40, gap=0.2)
+    assert m.view().selected == 40 and m.view().letter == ""
+
+
+def test_fast_wheel_jumps_by_letters():
+    m, clock = long_list()
+    spin(m, clock, 8)
+    assert m.view().selected == 8 and m.view().letter == ""
+    spin(m, clock, 4)
+    assert m.view().rows[m.view().selected].startswith("C00") and m.view().letter == "C"
+
+
+def test_letters_go_back_to_the_start_of_the_previous_letter():
+    m, clock = long_list()
+    spin(m, clock, 12)
+    spin(m, clock, 2, Event.CCW)
+    assert m.view().rows[m.view().selected].startswith("B00") and m.view().letter == "B"
+
+
+def test_letters_stop_at_both_ends():
+    m, clock = long_list()
+    spin(m, clock, 200)
+    assert m.view().selected == len(TITLES) - 1
+    spin(m, clock, 200, Event.CCW)
+    assert m.view().selected == 0
+
+
+def test_pause_returns_to_single_rows():
+    m, clock = long_list()
+    spin(m, clock, 12)
+    before = m.view().selected
+    clock.now += 1
+    m.tick()
+    assert m.view().letter == ""
+    m.handle(Event.CW)
+    assert m.view().selected == before + 1
+
+
+def test_no_letters_in_short_lists_menus_and_albums():
+    m, clock = long_list(TITLES[:12])
+    spin(m, clock, 30)
+    assert m.view().letter == "" and m.view().selected == 11
+    clock = Clock()
+    _, _, m = make([Track(t, t, "X", "Y") for t in TITLES], clock=clock)
+    go(m, "Albumy")
+    m.handle(Event.SELECT)
+    spin(m, clock, 30)
+    assert m.view().letter == "" and m.view().selected == 30
+
+
+def test_choosing_ends_letter_mode():
+    m, clock = long_list()
+    spin(m, clock, 12)
+    m.handle(Event.SELECT)
+    m.handle(Event.BACK)
+    assert m.view().letter == ""
+
+
+def deep():
+    clock = Clock()
+    p, s, m = make(clock=clock)
+    for _ in range(3):
+        m.handle(Event.SELECT)
+    return p, s, m, clock
+
+
+def test_short_back_goes_one_screen_up():
+    _, _, m, clock = deep()
+    m.handle(Event.BACK)
+    clock.now += 0.1
+    m.handle(Event.BACK_RELEASE)
+    clock.now += 2
+    m.tick()
+    assert m.view().title != "diyPod"
+
+
+def test_holding_back_returns_to_main_menu():
+    _, _, m, clock = deep()
+    m.handle(Event.BACK)
+    clock.now += 0.7
+    m.tick()
+    assert m.view().title == "diyPod"
+
+
+def test_holding_back_does_not_leave_import_or_poweroff():
+    for row, text in (("Importuj", "Import jeszcze trwa"), ("Wyłącz", "Wyłączanie…")):
+        clock = Clock()
+        _, s, m = make(clock=clock)
+        go(m, row)
+        s.fail = True
+        m.handle(Event.BACK)
+        clock.now += 1
+        m.tick()
+        assert m.view() == MessageView(text)
+
+
+def test_waking_with_back_does_not_leave_the_screen():
+    _, _, m, clock = deep()
+    title = m.view().title
+    clock.now += 20
+    m.tick()
+    m.handle(Event.BACK)
+    clock.now += 1
+    m.tick()
+    assert m.awake and m.view().title == title
+
+
+def test_releasing_back_does_not_wake_the_screen():
+    _, _, m, clock = deep()
+    clock.now += 20
+    m.tick()
+    m.handle(Event.BACK_RELEASE)
+    assert not m.awake

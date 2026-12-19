@@ -116,3 +116,9 @@ def test_cover_is_drawn_in_menu_and_now_playing():
 def test_broken_cover_shows_placeholder():
     plain, broken = (render(ListView("X", ("A",), 0, split=True, cover=c)) for c in (None, b"zepsute"))
     assert plain.tobytes() == broken.tobytes()
+
+
+def test_letter_is_shown_over_the_list():
+    rows = tuple("A" * 30)
+    shots = {render(ListView("X", rows, 3, letter=x)).tobytes() for x in ("", "A", "B")}
+    assert len(shots) == 3

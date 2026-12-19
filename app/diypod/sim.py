@@ -7,7 +7,7 @@ from diypod.fake import FakePlayer, FakeSystem
 from diypod.menu import Event, Menu
 from diypod.render import render
 
-KEYS = {"<Up>": Event.CCW, "<Down>": Event.CW, "<Return>": Event.SELECT, "<Escape>": Event.BACK,
+KEYS = {"<Up>": Event.CCW, "<Down>": Event.CW, "<Return>": Event.SELECT,
         "<Left>": Event.PREV, "<Right>": Event.NEXT, "<space>": Event.PLAY}
 TICK_MS = 500
 
@@ -34,6 +34,18 @@ def build(root: tkinter.Tk) -> Menu:
         draw()
         root.after(TICK_MS, tick)
 
+    held = False
+
+    def back(pressed):
+        nonlocal held
+        if pressed and not held:  # system powtarza przytrzymany klawisz, kółko nie
+            send(Event.BACK)
+        elif not pressed:
+            send(Event.BACK_RELEASE)
+        held = pressed
+
+    root.bind("<KeyPress-Escape>", lambda _: back(True))
+    root.bind("<KeyRelease-Escape>", lambda _: back(False))
     for key, event in KEYS.items():
         root.bind(key, lambda _, event=event: send(event))
     root.bind("<MouseWheel>", lambda e: send(Event.CCW if e.delta > 0 else Event.CW))

@@ -1,14 +1,13 @@
 """Odtwarzacz oparty na MPD."""
 import hashlib
 import re
-import unicodedata
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
 import mpd
 
 from diypod.covers import thumbnail
-from diypod.menu import Album, Now, PlayerUnavailable, Track
+from diypod.menu import Album, Now, PlayerUnavailable, Track, sort_key
 
 QUEUE_BEFORE, QUEUE_MAX = 100, 1000  # przy „Utworach” z całej karty kolejka nie może objąć wszystkiego
 NO_ARTIST, NO_ALBUM = "Nieznany wykonawca", "Nieznany album"
@@ -21,12 +20,6 @@ def _text(tag) -> str:
 def _number(song: dict, tag: str) -> int:
     found = re.match(r"\d+", _text(song.get(tag)))
     return int(found.group()) if found else 0
-
-
-def _order(text: str) -> str:
-    """Sortowanie bez względu na wielkość liter i polskie znaki: Ł obok L."""
-    plain = unicodedata.normalize("NFKD", text.casefold().replace("ł", "l"))
-    return "".join(c for c in plain if not unicodedata.combining(c))
 
 
 def _track(song: dict) -> Track:
@@ -65,7 +58,7 @@ class MpdPlayer:
 
     def artists(self) -> list[str]:
         with self._mpd() as c:
-            return sorted({_text(r.get("albumartist")) or NO_ARTIST for r in c.list("albumartist")}, key=_order)
+            return sorted({_text(r.get("albumartist")) or NO_ARTIST for r in c.list("albumartist")}, key=sort_key)
 
     def albums(self, artist: str | None = None) -> list[Album]:
         with self._mpd() as c:
@@ -74,14 +67,14 @@ class MpdPlayer:
             else:
                 rows = c.list("album", "albumartist", _raw(artist, NO_ARTIST))
         found = {Album(_text(r.get("album")) or NO_ALBUM, artist or _text(r.get("albumartist")) or NO_ARTIST) for r in rows}
-        return sorted(found, key=lambda a: (_order(a.name), _order(a.artist)))
+        return sorted(found, key=lambda a: (sort_key(a.name), sort_key(a.artist)))
 
     def tracks(self, album: Album | None = None) -> list[Track]:
         with self._mpd() as c:
             if album is None:
                 # shortcut: cała biblioteka naraz, przejść na okna wyników, jeśli „Utwory” otwierają się zbyt długo
                 found = [_track(s) for s in c.listallinfo() if "file" in s]
-                return sorted(found, key=lambda t: _order(t.title))
+                return sorted(found, key=lambda t: sort_key(t.title))
             songs = c.find("album", _raw(album.name, NO_ALBUM), "albumartist", _raw(album.artist, NO_ARTIST))
         return [_track(s) for s in sorted(songs, key=lambda s: (_number(s, "disc"), _number(s, "track"), s["file"]))]
 

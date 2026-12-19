@@ -7,7 +7,7 @@
 <meta property="og:title" content="diyPod"><meta property="og:description" content="Kieszonkowy odtwarzacz muzyki lossless z obrotowym kółkiem: schemat, części, oprogramowanie i obudowa do druku 3D."><meta property="og:image" content="https://papamodule.github.io/diyPod/dashboard/obudowa.png"><meta property="og:url" content="https://papamodule.github.io/diyPod/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff6aa2'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ff6aa2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="dashboard/styl.css">
+<link rel="stylesheet" href="dashboard/styl.css?v=2">
 </head><body>
 
 <header class="hero" id="start"><div class="in">
@@ -40,15 +40,15 @@
 
 <section id="schemat" class="alt"><div class="in"><h2>Jak to jest połączone</h2>
 <p>Raspberry Pi czyta muzykę z karty i wysyła ją cyfrowo do DAC-a. Zasilanie (różowe linie) idzie z ogniwa przez ładowarkę, która robi z niego 5 V.</p>
-<div class="scroll"><img src="dashboard/schemat.svg" alt="Schemat połączeń: USB-C i ogniwo do ładowarki, 5 V do Raspberry Pi i DAC-a, kółko i karta do Raspberry Pi, z niego obraz na ekran i dźwięk do DAC-a, dalej słuchawki i wzmacniacz" width="960" height="500"></div>
+<div class="scroll"><img src="dashboard/schemat.svg?v=2" alt="Schemat połączeń: USB-C i ogniwo do ładowarki, 5 V do Raspberry Pi i DAC-a, kółko i karta do Raspberry Pi, z niego obraz na ekran i dźwięk do DAC-a, dalej słuchawki i wzmacniacz" width="960" height="500"></div>
 <p class="after">Dokładne piny i zasady bezpieczeństwa przy ogniwie są w <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/wiring.md">tabeli okablowania</a>.</p>
 </div></section>
 
 <section id="obudowa"><div class="in"><h2>Obudowa z przezroczystym przodem, w dwóch wersjach</h2>
 <p>Przód to przezroczysta płyta plexi, przez którą widać elektronikę. Drukowana ramka pod nią trzyma ekran, kółko i DAC, a drukowany tył Raspberry Pi, ładowarkę i ogniwo. Ramkę i tył łączą cztery śruby M2. Całość ma 18,5 mm grubości.</p>
-<div class="view"><img id="still" src="dashboard/obudowa.png" alt="Złożone wersje z ekranem 2,4 cala i 2 cale oraz większa z nich rozłożona na części: plexi, DAC, ramka, ekran i kółko, ogniwo, Raspberry Pi i ładowarka, tył"><canvas id="model" tabindex="0" role="img" aria-label="Obracany model obudowy. Strzałki obracają." hidden></canvas></div>
+<div class="view"><img id="still" src="dashboard/obudowa.png?v=2" alt="Złożone wersje z ekranem 2,4 cala i 2 cale oraz większa z nich rozłożona na części: plexi, DAC, ramka, ekran i kółko, ogniwo, Raspberry Pi i ładowarka, tył"><canvas id="model" tabindex="0" role="img" aria-label="Obracany model obudowy. Strzałki obracają." hidden></canvas></div>
 <div class="ctl" id="ctl" hidden><button id="m-24" aria-pressed="true">Ekran 2,4″</button><button id="m-20" aria-pressed="false">Ekran 2″</button><button id="m-open">Złóż</button><span>Przeciągnij, żeby obrócić.</span></div>
-<div class="scroll"><img src="dashboard/uklad.svg" alt="Rzuty obu wersji: przód z wymiarami, rozmieszczenie części w środku i dolna krawędź z gniazdami" width="996" height="438"></div>
+<div class="scroll"><img src="dashboard/uklad.svg?v=2" alt="Rzuty obu wersji: przód z wymiarami, rozmieszczenie części w środku i dolna krawędź z gniazdami" width="1008" height="438"></div>
 <div class="two after"><div><h3 class="shop">Skąd te wymiary</h3><ul><li>Szerokość: Raspberry Pi leży obok ogniwa, a w wersji 2,4″ także płytka ekranu ma 70,5 mm.</li><li>Długość: ekran, kółko i DAC leżą jeden pod drugim. Pod kółkiem widać przez plexi DAC z gniazdami.</li><li>Grubość: plexi, DAC z gniazdami, za nim ogniwo. Mniejszy ekran jej nie zmienia.</li><li>Dla porównania iPod Classic miał 62 × 104 mm.</li></ul></div>
 <div><h3 class="shop">Pliki</h3><ul><li>Wersja 2,4″: <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/24-przod.stl">ramka</a>, <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/24-tyl.stl">tył</a>, <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/24-plexi.dxf">plexi do wycięcia (DXF)</a></li><li>Wersja 2″: <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/20-przod.stl">ramka</a>, <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/20-tyl.stl">tył</a>, <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/20-plexi.dxf">plexi do wycięcia (DXF)</a></li><li><a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/README.md">Model parametryczny i montaż</a></li></ul><p style="margin-top:12px"><b>Nie drukuj ich jeszcze na gotowo.</b> Wysokości części i położenie gniazd to szacunki do zmierzenia.</p></div></div>
 </div></section>
@@ -82,7 +82,7 @@
 
 <section id="menu"><div class="in"><h2>Menu, które można już wypróbować</h2>
 <p>Aplikacja w Pythonie steruje odtwarzaczem MPD. Symulator działa na Macu, z przykładową biblioteką i bez dźwięku.</p>
-<div class="shots"><figure><img src="dashboard/ekran.png" width="320" height="240" alt="Menu główne z okładką po prawej"><figcaption>Menu główne</figcaption></figure><figure><img src="dashboard/menu-albumy.png" width="320" height="240" alt="Lista albumów"><figcaption>Albumy</figcaption></figure><figure><img src="dashboard/menu-odtwarzanie.png" width="320" height="240" alt="Ekran odtwarzania z okładką, postępem i głośnością"><figcaption>Teraz odtwarzane</figcaption></figure></div>
+<div class="shots"><figure><img src="dashboard/ekran.png?v=2" width="320" height="240" alt="Menu główne z okładką po prawej"><figcaption>Menu główne</figcaption></figure><figure><img src="dashboard/menu-albumy.png?v=2" width="320" height="240" alt="Lista albumów"><figcaption>Albumy</figcaption></figure><figure><img src="dashboard/menu-odtwarzanie.png?v=2" width="320" height="240" alt="Ekran odtwarzania z okładką, postępem i głośnością"><figcaption>Teraz odtwarzane</figcaption></figure></div>
 <pre><code>git clone https://github.com/PapaModule/diyPod.git
 cd diyPod/app
 uv venv --managed-python --python 3.11 .venv
@@ -103,5 +103,6 @@ uv pip install --python .venv/bin/python -r requirements.txt
 </div></div>
 </main>
 <footer><div class="in"><p>Autor: PapaModule, <a href="https://patch.audio">patch.audio</a></p><p>Licencje: kod <a href="https://github.com/PapaModule/diyPod/blob/main/LICENSE">MIT</a>, sprzęt <a href="https://github.com/PapaModule/diyPod/blob/main/LICENSES/CERN-OHL-P-2.0.txt">CERN-OHL-P-2.0</a>, opisy i obrazy <a href="https://github.com/PapaModule/diyPod/blob/main/LICENSES/CC-BY-4.0.txt">CC BY 4.0</a></p><p><a href="https://github.com/PapaModule/diyPod">Repo na GitHubie</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/specs/2026-12-19-diypod-design.md">Pełny projekt</a></p><p>iPod jest znakiem towarowym Apple. diyPod nie jest związany z Apple ani z producentami części.</p></div></footer>
-<script src="dashboard/strona.js" data-base="dashboard/"></script>
+<!-- po zmianie plików w dashboard/ podnieś v= w całym pliku -->
+<script src="dashboard/strona.js?v=2" data-base="dashboard/"></script>
 </body></html>

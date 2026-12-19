@@ -81,7 +81,7 @@ def drawing() -> str:
         x2 = x + v.W * S + 22
         out += face(v, x, top) + inside(v, x2, top) + edge(v, x2, top + v.L * S + 16)
         x = x2 + v.W * S + 96
-    w, h = x - 30, top + p.layout("24").L * S + 16 + p.DEPTH * S + 20
+    w, h = x - 18, top + p.layout("24").L * S + 16 + p.DEPTH * S + 20
     label = "Rzuty obudowy diyPod w dwóch wersjach: przód, rozmieszczenie części w środku i dolna krawędź z gniazdami"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" role="img" aria-label="{label}" '
             'font-family="Helvetica, Arial, sans-serif" fill="#16202a">'

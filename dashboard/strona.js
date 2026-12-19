@@ -1,6 +1,7 @@
 // Wspólne dla dashboardu i strony projektu: kółko jako menu i podgląd 3D obudowy.
 {
-const base = document.currentScript.dataset.base || '', $ = i => document.getElementById(i);
+// ?v=… ze znacznika script przechodzi na doczytywane pliki, żeby przeglądarka nie brała starych z pamięci
+const base = document.currentScript.dataset.base || '', v = new URL(document.currentScript.src).search, $ = i => document.getElementById(i);
 const a = [...document.querySelectorAll('.scr a')]; let n = 0;
 const go = d => { n = (n + d + a.length) % a.length; a.forEach((e, i) => e.classList.toggle('on', i === n)); };
 $('up').addEventListener('click', () => go(-1));
@@ -12,9 +13,9 @@ const near = new IntersectionObserver(async es => {
   if (!es.some(e => e.isIntersecting)) return;
   near.disconnect();
   try {
-    const [d] = await Promise.all([fetch(base + 'obudowa.json').then(r => r.json()), load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'), load(base + 'obudowa.js')]);
+    const [d] = await Promise.all([fetch(base + 'obudowa.json' + v).then(r => r.json()), load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'), load(base + 'obudowa.js' + v)]);
     $('model').hidden = false;
-    const set = showCase($('model'), d, base + 'ekran.png');
+    const set = showCase($('model'), d, base + 'ekran.png' + v);
     $('still').hidden = true; $('ctl').hidden = false;
     let open = 1; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     const kind = k => { set({ kind: k }); for (const x of ['24', '20']) $('m-' + x).setAttribute('aria-pressed', x === k); };

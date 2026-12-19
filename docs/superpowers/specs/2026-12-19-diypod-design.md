@@ -38,18 +38,18 @@ Podział na cieńszą i grubszą obudowę został usunięty decyzją użytkownik
 
 | | Ekran 2,4″ | Ekran 2″ |
 |---|---|---|
-| Wymiary | 80 × 116 × 17 mm [?] | 70 × 108 × 17 mm [?] |
+| Wymiary | 80 × 116 × 18,5 mm [?] | 70 × 108 × 18,5 mm [?] |
 | Obraz | 49 × 37 mm | 41 × 31 mm |
 | Ogniwo | 2600 mAh | 2100 mAh |
 | Granie (szacunek) | 3,5–5 h | 3–4 h |
 
 Czas pracy liczony przy założeniu 68–81% użytecznej energii ogniwa i średnim poborze 1,5–2 W. Trzeba go zmierzyć na prototypie.
 
-**Układ** (wstępny model w `hardware/case/`, rzuty w `dashboard/uklad.svg`): na przodzie od góry ekran, kółko i DAC płasko za licem, gniazdami w dół. Na tyle po lewej Pi pionowo z kartą do góry i pod nim ładowarka z USB‑C w dół, a po prawej ogniwo. Ogniwo kończy się powyżej wysokich gniazd DAC-a. Pod kółkiem zostaje przez to 33 mm gładkiego przodu. **[P]**
+**Układ** (wstępny model w `hardware/case/`, rzuty w `dashboard/uklad.svg`): przód to płyta plexi 2 mm, przez którą widać elektronikę **[U]**. Pod nią, w drukowanej ramce, od góry ekran, kółko i DAC, elementami do przodu i gniazdami w dół. Na drukowanym tyle po prawej Pi pionowo z kartą do góry i pod nim ładowarka z USB‑C w dół, a po lewej ogniwo. Ogniwo kończy się powyżej wysokich gniazd DAC-a. Plexi jest przyklejona taśmą do ramki, bez śrub, żeby nie pękała; nacisk na kółko przejmują ramiona ramki. **[P]**
 
-**Budżet grubości:** lico 1,5 + kółko 6,1 + folia i luz na puchnięcie 1,1 + ogniwo 6,5 + taśma 0,3 + plecy 1,5 = 17 mm. Wymaga wylutowania listew z DAC-a, złącza z ekranu i zacisku z ładowarki. Wysokości części to szacunki; potwierdzamy je pomiarem. **[?]**
+**Budżet grubości:** plexi 2 + taśma 0,2 i luz 0,2 + DAC z gniazdami 6,6 + folia i luz na puchnięcie 1,2 + ogniwo 6,5 + taśma 0,3 + plecy 1,5 = 18,5 mm. Wymaga wylutowania listew z DAC-a, złącza z ekranu i zacisku z ładowarki. Wysokości części to szacunki; potwierdzamy je pomiarem. **[?]**
 
-Połówki łączą cztery śruby M2. Wyłącznik nie jest jeszcze wybrany, miejsce jest na dole po prawej, za DAC-em. **[P]**
+Połówki łączą cztery śruby M2. Wyłącznik nie jest jeszcze wybrany, miejsce jest na dole po lewej, za DAC-em. **[P]**
 
 ## Sprzęt
 
@@ -121,9 +121,9 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 
 ## Obudowa
 
-- Druk 3D u znajomego. **[U]** Pliki STL i STEP powstają z modelu parametrycznego w repo.
+- Druk 3D u znajomego. **[U]** Pliki STL, STEP i DXF plexi powstają z modelu parametrycznego w repo. Plexi tnie laserem zakład z Europy.
 - Kolejno: papierowy szablon 1:1, próbny wydruk PLA/PETG, wersja końcowa.
-- Każda wersja ma własny przód i tył, z tego samego modelu parametrycznego.
+- Każda wersja ma własną płytę plexi, ramkę i tył, z tego samego modelu parametrycznego.
 - Dostęp z zewnątrz: 3,5 mm, USB‑C, karta microSD, wyłącznik. Nad anteną Pi nie ma metalu.
 
 ## Etapy i warunki przejścia
@@ -154,6 +154,8 @@ Biblioteka do rysowania ekranu, wygląd menu, sposób montażu partycji tylko do
 - AAC w Debianie: [tookmund.com](https://tookmund.com/2024/02/aac-and-debian)
 
 ## Recenzje
+
+Model z przezroczystym przodem Codex ocenił 19.12.2026 i nie znalazł kolizji. Do sprawdzenia na próbnym wydruku ramki: czy półka DAC-a wytrzymuje wielokrotne wkładanie wtyczek, czy ramiona kółka nie uginają się przy nacisku (szacunek: 0,1–0,2 mm przy 10 N), czy taśma trzyma się użytego filamentu i czy luty z tyłu DAC-a nie wystają ponad 0,3 mm.
 
 Model w dwóch wersjach (2,4″ i 2″) Codex ocenił 19.12.2026: dodane miejsce na taśmę pod ogniwem. Do sprawdzenia na wydruku: wsuwanie DAC-a gniazdami w otwory i pasowanie kołków ładowarki.
 

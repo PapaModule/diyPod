@@ -4,11 +4,12 @@ import pytest
 from build123d import Cylinder, Location, Vector
 
 import params as p
-from case import back, board, box, components, front, slab
+from case import back, board, box, components, front, plexi, slab
 
 LAYOUTS = {k: p.layout(k) for k in p.VERSIONS}
 FRONTS = {k: front(v) for k, v in LAYOUTS.items()}
 BACKS = {k: back(v) for k, v in LAYOUTS.items()}
+PANES = {k: plexi(v) for k, v in LAYOUTS.items()}
 PARTS = {k: components(v) for k, v in LAYOUTS.items()}
 ON_FRONT = ("ekran", "kółko", "DAC")
 ON_BACK = ("Raspberry Pi", "ładowarka", "ogniwo")
@@ -31,8 +32,8 @@ def test_each_shell_is_one_printable_solid(kind):
 
 
 def test_outer_size(kind):
-    size = (FRONTS[kind] + BACKS[kind]).bounding_box().size
-    assert (size.X, size.Y, size.Z) == pytest.approx({"24": (80, 116, 17), "20": (70, 108, 17)}[kind], abs=0.01)
+    size = (PANES[kind] + FRONTS[kind] + BACKS[kind]).bounding_box().size
+    assert (size.X, size.Y, size.Z) == pytest.approx({"24": (80, 116, 18.5), "20": (70, 108, 18.5)}[kind], abs=0.01)
 
 
 def test_components_do_not_touch_each_other(kind):
@@ -43,6 +44,7 @@ def test_components_do_not_touch_each_other(kind):
 def test_components_fit_inside_the_shells(kind):
     assert set(PARTS[kind]) == {*ON_FRONT, *ON_BACK}
     for name, part in PARTS[kind].items():
+        assert overlap(part, PANES[kind]) < 0.01, (name, "plexi")
         assert overlap(part, FRONTS[kind]) < 0.01, (name, "przód")
         assert overlap(part, BACKS[kind]) < 0.01, (name, "tył")
 
@@ -54,7 +56,7 @@ def test_front_and_back_fit_together(kind):
 def test_battery_is_never_squeezed(kind):
     x0, y0, d0, x1, y1, d1 = LAYOUTS[kind].BATTERY
     c = p.CLEAR - 0.01
-    assert p.DEPTH - p.FACE - d1 >= 0.3 - 1e-6, "brak miejsca na taśmę pod ogniwem"
+    assert p.DEPTH - p.BACK - d1 >= 0.3 - 1e-6, "brak miejsca na taśmę pod ogniwem"
     swollen = board((x0 - c, y0 - c, d0 - p.SWELL, x1 + c, y1 + c, d1), 1.9)
     others = {n: q for n, q in PARTS[kind].items() if n != "ogniwo"}
     for name, part in {**others, "przód": FRONTS[kind], "tył": BACKS[kind]}.items():
@@ -63,11 +65,11 @@ def test_battery_is_never_squeezed(kind):
 
 def test_battery_does_not_lie_on_the_jacks(kind):
     v = LAYOUTS[kind]
-    assert v.BATTERY[1] - v.JACK_ZONE[4] > 2
+    assert v.BATTERY[1] - (v.DAC[1] + p.JACK_LONG) > 2
 
 
 def test_plugs_and_card_go_in_from_outside(kind):
-    v, shell = LAYOUTS[kind], FRONTS[kind] + BACKS[kind]
+    v, shell = LAYOUTS[kind], PANES[kind] + FRONTS[kind] + BACKS[kind]
     y = -v.L / 2
     probes = {name: Location((x, y, -p.JACK_AXIS), (90, 0, 0)) * Cylinder(2.9, 6) for name, x in v.JACKS.items()}
     probes["USB-C"] = box((v.USB_X - 4.5, y - 3, p.USB_AXIS - 1.6, v.USB_X + 4.5, y + 3, p.USB_AXIS + 1.6))
@@ -94,18 +96,33 @@ def test_screen_and_wheel_are_visible(kind):
     v = LAYOUTS[kind]
     x0, y0, x1, y1 = v.LCD_ACTIVE
     assert x0 == -x1, "obraz nie jest na środku"
-    assert overlap(box((x0, y0, -1, x1, y1, p.FACE + 0.1)), FRONTS[kind]) < 0.01
-    assert overlap(Location((*v.WHEEL, 0)) * Cylinder(p.WHEEL_D / 2 + 0.3, 4), FRONTS[kind]) < 0.01
+    assert overlap(box((x0, y0, -1, x1, y1, p.LCD_D[0])), FRONTS[kind]) < 0.01
+    for part in (PANES[kind], FRONTS[kind]):
+        assert overlap(Location((*v.WHEEL, 0)) * Cylinder(p.WHEEL_D / 2 + 0.3, 9), part) < 0.01
 
 
-def test_front_boards_have_posts_to_screw_into(kind):
+def test_whole_dac_is_visible(kind):
+    x0, y0, _, x1, y1, _ = LAYOUTS[kind].DAC
+    assert overlap(box((x0, y0, 0, x1, y1, p.DAC_PCB_D[0])), FRONTS[kind]) < 0.01
+
+
+def test_pane_is_one_flat_sheet_with_room_for_tape(kind):
+    v, pane = LAYOUTS[kind], PANES[kind]
+    assert len(pane.solids()) == 1 and pane.bounding_box().size.Z == pytest.approx(p.PLEXI)
+    assert p.FACE - p.PLEXI >= 0.2 - 1e-6, "brak miejsca na taśmę"
+    rim = slab(v.W / 2, v.L / 2, p.R, p.FACE, p.FACE + 0.5) - slab(v.IW, v.IL, p.R - p.WALL, p.FACE - 1, p.FACE + 1)
+    assert overlap(rim, FRONTS[kind]) > 0.95 * rim.volume, "taśma nie ma się czego trzymać"
+
+
+def test_front_boards_have_arms_to_screw_into(kind):
     v = LAYOUTS[kind]
     for holes, depth in ((v.LCD_HOLES, p.LCD_PCB_D), (v.WHEEL_HOLES, v.WHEEL_PCB[2])):
         assert len(holes) == 4
         for x, y in holes:
             ring = Location((x, y, -depth + 0.5)) * (Cylinder(2.0, 0.9) - Cylinder(1.0, 0.9))
             assert overlap(ring, FRONTS[kind]) == pytest.approx(ring.volume, rel=0.02), (x, y)
-            assert overlap(Location((x, y, -depth - 0.5)) * Cylinder(2.0, 0.9), FRONTS[kind]) < 0.01, "słupek za wysoki"
+            assert overlap(Location((x, y, -depth - 0.5)) * Cylinder(2.0, 0.9), FRONTS[kind]) < 0.01, "ramię za grube"
+        assert overlap(Location((x, y, -p.FACE - 0.15)) * Cylinder(0.9, 0.28), FRONTS[kind]) > 0.65, "otwór przebija ramię"
 
 
 def test_back_boards_are_held(kind):
@@ -134,14 +151,21 @@ def test_nothing_sticks_out_except_the_wheel_and_the_card(kind):
 
 def test_front_can_be_assembled(kind):
     parts, shell = PARTS[kind], FRONTS[kind]
-    # Najpierw DAC: wchodzi od tyłu przesunięty o 1,6 mm w górę i zsuwa się gniazdami w otwory.
-    for dy, dd in [(1.6, s) for s in SHIFTS] + [(1.6, 0), (0.8, 0)]:
-        assert overlap(move(parts["DAC"], dy, dd), shell) < 0.01, ("DAC", dy, dd)
-    for name in ("kółko", "ekran"):
+    for name in ("kółko", "ekran"):  # od tyłu
         for dd in SHIFTS:
-            moved = move(parts[name], 0, dd)
-            assert overlap(moved, shell) < 0.01, (name, dd)
-            assert overlap(moved, parts["DAC"]) < 0.01, (name, "DAC", dd)
+            assert overlap(move(parts[name], 0, dd), shell) < 0.01, (name, dd)
+    for dd in SHIFTS:  # potem DAC, od przodu, a na koniec plexi
+        for other in (shell, parts["kółko"], parts["ekran"]):
+            assert overlap(move(parts["DAC"], 0, -dd), other) < 0.01, ("DAC", dd)
+        for name in ON_FRONT:
+            assert overlap(move(PANES[kind], 0, -dd), parts[name]) < 0.01, ("plexi", name, dd)
+
+
+def test_dac_cannot_move_when_a_plug_is_pushed_or_pulled(kind):
+    dac = PARTS[kind]["DAC"]
+    for dy, dd in ((0.5, 0), (-0.5, 0), (0, 0.5)):
+        assert overlap(move(dac, dy, dd), FRONTS[kind]) > 0.3, (dy, dd)
+    assert overlap(move(dac, 0, -0.5), PANES[kind]) > 0.3, "plexi nie trzyma DAC-a od przodu"
 
 
 def test_back_can_be_assembled(kind):
@@ -152,7 +176,7 @@ def test_back_can_be_assembled(kind):
 
 @pytest.mark.parametrize("shift", SHIFTS)
 def test_halves_close_with_everything_mounted(kind, shift):
-    fixed = {"przód": FRONTS[kind], **{n: PARTS[kind][n] for n in ON_FRONT}}
+    fixed = {"plexi": PANES[kind], "przód": FRONTS[kind], **{n: PARTS[kind][n] for n in ON_FRONT}}
     moving = {"tył": BACKS[kind], **{n: PARTS[kind][n] for n in ON_BACK}}
     for (a, pa), (b, pb) in itertools.product(moving.items(), fixed.items()):
         assert overlap(move(pa, 0, shift), pb) < 0.01, (a, b)

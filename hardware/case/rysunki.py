@@ -3,11 +3,11 @@ import json
 from pathlib import Path
 
 import params as p
-from case import back, components, front
+from case import back, components, front, plexi
 
 REPO = Path(__file__).resolve().parents[2]
 COLORS = {"ekran": "#26323c", "kółko": "#d3d4d8", "Raspberry Pi": "#57a773", "DAC": "#e8bf3a", "ładowarka": "#7a6fd0",
-          "ogniwo": "#ef7fa9", "przód": "#f7f7f8", "tył": "#c9ccd2"}
+          "ogniwo": "#ef7fa9", "przód": "#f7f7f8", "tył": "#f7f7f8", "plexi": "#dcecf7"}
 PALE = {"ekran": "#cfe0ec", "kółko": "#d3d4d8", "Raspberry Pi": "#b9dcc0", "DAC": "#f6dc83", "ładowarka": "#d8d4f5",
         "ogniwo": "#f4a9c5"}
 SHORT = {"Raspberry Pi": "Pi"}
@@ -33,10 +33,14 @@ def at(v, ox, oy, b):
 
 
 def face(v, ox, oy):
-    """Przód z wymiarami."""
+    """Przód z wymiarami. Przez plexi widać DAC z gniazdami."""
     x, y, w, h = at(v, ox, oy, (v.LCD_ACTIVE[0], v.LCD_ACTIVE[1], 0, *v.LCD_ACTIVE[2:], 0))
     out = [rect(ox, oy, v.W * S, v.L * S, "#f7f7f8", p.R), rect(x, y, w, h, PALE["ekran"], 0.5),
            text(x + w / 2, y + h / 2 + 5, f"{v.image[0]:.0f} × {v.image[1]:.0f}")]
+    x, y, w, h = at(v, ox, oy, v.DAC)
+    out += [rect(x, y, w, h, PALE["DAC"]), text(x + w / 2, y + 24, "DAC")]
+    for jack in v.JACKS.values():
+        out.append(rect(ox + (v.W / 2 + jack - 3.5) * S, y + h - p.JACK_LONG * S, 7 * S, p.JACK_LONG * S, "#fff3c4", 0.5))
     cx, cy = ox + v.W * S / 2, oy + (v.L / 2 - v.WHEEL[1]) * S
     for r, fill in ((p.WHEEL_D / 2, PALE["kółko"]), (11.45, "#e6e7ea"), (4.05, "#f7f7f8")):
         out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * S:.1f}" fill="{fill}"/>')
@@ -46,13 +50,13 @@ def face(v, ox, oy):
 
 
 def inside(v, ox, oy):
-    """Części w środku, widziane od przodu. DAC jest bliżej lica, więc leży na wierzchu."""
+    """Części w środku, widziane od przodu. DAC jest bliżej przodu, więc leży na wierzchu."""
     out = [rect(ox, oy, v.W * S, v.L * S, "#f7f7f8", p.R)]
     for name, b in (("ogniwo", v.BATTERY), ("Raspberry Pi", v.PI), ("ładowarka", v.CHARGER), ("DAC", v.DAC)):
         x, y, w, h = at(v, ox, oy, b)
         out.append(rect(x, y, w, h, PALE[name]))
         if name == "ładowarka":  # DAC ją częściowo zasłania, więc podpis idzie pionowo przy ścianie
-            out.append(f'<text transform="translate({x + 18:.1f} {y + h / 2:.1f}) rotate(-90)" font-size="13" '
+            out.append(f'<text transform="translate({x + w - 9:.1f} {y + h / 2:.1f}) rotate(-90)" font-size="13" '
                        'font-weight="600" text-anchor="middle">ładowarka</text>')
         else:
             out.append(text(x + w / 2, y + h / 2 + 5, SHORT.get(name, name)))
@@ -61,11 +65,11 @@ def inside(v, ox, oy):
 
 def edge(v, ox, oy):
     """Dolna krawędź z gniazdami."""
-    out = [rect(ox, oy, v.W * S, p.DEPTH * S, "#f7f7f8", 1.5)]
+    out = [rect(ox, oy, v.W * S, p.DEPTH * S, "#f7f7f8", 1.5), rect(ox, oy, v.W * S, p.PLEXI * S, COLORS["plexi"], 0.5)]
     for x in v.JACKS.values():
         out.append(f'<circle cx="{ox + (v.W / 2 + x) * S:.1f}" cy="{oy + p.JACK_AXIS * S:.1f}" r="{1.75 * S:.1f}" fill="#16202a"/>')
     out.append(rect(ox + (v.W / 2 + v.USB_X - 4.5) * S, oy + (p.USB_AXIS - 1.6) * S, 9 * S, 3.2 * S, "#16202a", 1.5))
-    return out + [text(ox + v.W * S + 8, oy + p.DEPTH * S / 2 + 5, f"{p.DEPTH:.0f} mm", 15, 600, "start")]
+    return out + [text(ox + v.W * S + 8, oy + p.DEPTH * S / 2 + 5, f"{p.DEPTH:g} mm".replace(".", ","), 15, 600, "start")]
 
 
 def drawing() -> str:
@@ -88,7 +92,7 @@ def drawing() -> str:
 def model(kind):
     v = p.layout(kind)
     x0, y0, x1, y1 = v.LCD_ACTIVE
-    meshes = {"przód": front(v), **components(v), "tył": back(v)}
+    meshes = {"przód": front(v), **components(v), "tył": back(v), "plexi": plexi(v)}
     return {"screen": [x1 - x0, y1 - y0, (y0 + y1) / 2], "parts": {n: mesh(q) for n, q in meshes.items()}}
 
 

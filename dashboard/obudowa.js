@@ -8,7 +8,7 @@ function showCase(canvas, data, screenUrl) {
   sun.position.set(-120, 180, 260);
   scene.add(sun);
   // o ile każda warstwa odsuwa się przy rozłożeniu
-  const layer = { "przód": 88, "ekran": 44, "kółko": 44, "DAC": 44, "Raspberry Pi": -14, "ładowarka": -14, "ogniwo": -14, "tył": -62 };
+  const layer = { "plexi": 88, "DAC": 70, "przód": 48, "ekran": 22, "kółko": 22, "Raspberry Pi": -14, "ładowarka": -14, "ogniwo": -14, "tył": -62 };
   const state = { kind: "24", open: 1, yaw: -0.85, pitch: 0.35 };
   const add = (name, mesh) => {
     const g = new THREE.BufferGeometry();
@@ -16,7 +16,8 @@ function showCase(canvas, data, screenUrl) {
     g.setIndex(mesh.f);
     const flat = g.toNonIndexed();
     flat.computeVertexNormals();
-    const body = new THREE.Mesh(flat, new THREE.MeshStandardMaterial({ color: data.colors[name], roughness: 0.75 }));
+    const clear = name === "plexi";
+    const body = new THREE.Mesh(flat, new THREE.MeshStandardMaterial({ color: data.colors[name], roughness: clear ? 0.1 : 0.75, transparent: clear, opacity: clear ? 0.12 : 1, depthWrite: !clear }));
     body.add(new THREE.LineSegments(new THREE.EdgesGeometry(flat, 35), new THREE.LineBasicMaterial({ color: 0x16202a, transparent: true, opacity: 0.45 })));
     body.userData.layer = layer[name];
     root.add(body);

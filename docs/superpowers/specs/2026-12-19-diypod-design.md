@@ -39,7 +39,7 @@ Użytkownik chce obu wersji **[U]**. Powstaje jeden komplet elektroniki, wspóln
 | | Cienka | Grubsza |
 |---|---|---|
 | Grubość | ok. 17 mm [?] | ok. 22 mm [?] |
-| Ogniwo | 2000–2500 mAh obok elektroniki | 3000 mAh w osobnej warstwie |
+| Ogniwo | 2000–2500 mAh obok elektroniki | ok. 3000 mAh w osobnej warstwie |
 | Granie (szacunek) | 2,5–5 h | 4–6 h |
 | Front | ok. 75 × 115 mm | ok. 75 × 115 mm |
 
@@ -49,12 +49,14 @@ Układ cienkiej wersji (przekrój wzdłuż, 115 mm):
 
 ```
 przód │ ekran 43 mm        │ kółko 34 mm │
-tył   │ Pi + DAC 60 mm         │ ogniwo 50 mm │
+tył   │ Pi 30 mm │ DAC 29 mm │ ogniwo 50 mm │
 ```
+
+Pi i DAC leżą **obok siebie w jednej warstwie**, połączone krótkimi przewodami. Nie są nałożone na siebie przez złącze 40-pinowe, bo taki stos nie zmieści się w 17 mm. Piny złącza w Pi Zero 2 WH trzeba w wersji końcowej skrócić.
 
 W grubszej wersji elektronika zostaje na miejscu, a ogniwo 81 × 50 × 5,7 mm leży pod nią. Nigdy nie są podłączone dwa ogniwa naraz.
 
-Budżet grubości wersji cienkiej: ścianka 1,5 + ekran lub kółko 7 + elektronika 7 + ścianka 1,5 = 17 mm. Wysokości ekranu i DAC-a nie są potwierdzone. **[?]**
+Budżet grubości wersji cienkiej: ścianka 1,5 + ekran lub kółko 7 + elektronika 7 + ścianka 1,5 = 17 mm. To cel, nie wymiar do druku: wysokość ekranu jest nieznana, a DAC ma 11 mm ze złączami, które trzeba wylutować. Grubość potwierdzamy pomiarem prawdziwych części. **[?]**
 
 ## Sprzęt
 
@@ -63,32 +65,38 @@ Budżet grubości wersji cienkiej: ścianka 1,5 + ekran lub kółko 7 + elektron
 | Komputer | Raspberry Pi Zero 2 WH | BerryBase (DE), 23,90 €, ponad 100 szt., limit 1 |
 | Kółko | Adafruit ANO na płytce (6311) | BerryBase, 11,30 €, 6 szt. |
 | Kółko, zapas | samo ANO (5001) | Botland (PL), 44,90 zł, dostępne |
-| DAC | InnoMaker DAC Mini (PCM5122 + TPA6133) | Amazon.de ma ofertę; cena, stan i sprzedawca [?] |
-| DAC, plan B | Raspberry Pi DAC Pro (PCM5242 + TPA6133A) | Botland, 123,90 zł, dostępny |
+| DAC | Pimoroni Pico Audio Pack (PCM5100A + PAM8908), 53 × 29 × 11 mm | BerryBase, 18,50 €, 10 szt. |
+| DAC, plan B | Raspberry Pi DAC Pro (PCM5242 + TPA6133A), 58 × 65 mm | Botland, 123,90 zł, dostępny |
 | Ekran | Waveshare IPS 2,4″, 240×320, SPI (18366) | Botland, 49,90 zł, od ok. 23.12 |
 | Ładowarka | Adafruit bq25185 z wyjściem 5 V / 1 A (6106) | BerryBase, 8,90 €, 32 szt. |
 | Ogniwo, cienka | 2000 mAh, 60 × 40 × 6,4 mm (EREMIT 654060) | brak na stanie; EREMIT nie wysyła do osób prywatnych w Polsce |
 | Ogniwo, cienka | 2500 mAh, 60,5 × 50 × 7,8 mm (LP-785060) | BerryBase, 7,70 €, chwilowo brak |
 | Ogniwo, grubsza | 3000 mAh, 81 × 50 × 5,7 mm (Soldered) | BerryBase, 12,00 €, chwilowo brak |
 
-Koszt jednego kompletu: ok. 400 zł bez karty, obudowy i wysyłki. Wysyłka BerryBase do Polski jest niepotwierdzona. **[?]**
+Koszt: ok. 370 zł z jednym ogniwem, bez karty, obudowy i wysyłki. Według recenzji Codexa BerryBase wysyła do Polski za 9,90 €; przed zamówieniem sprawdzamy to w koszyku, osobno dla ogniw Li-Po. **[?]**
 
-**DAC.** InnoMaker Mini ma wielkość Pi Zero. W wersji końcowej wylutowujemy dwa gniazda RCA, gniazdo 3,5 mm zostaje. Jeśli nie da się go kupić w Europie, używamy DAC Pro (58 × 65 mm), a obie obudowy będą grubsze o kilka milimetrów.
+**Ogniwa to dziś główny brak.** Żadne z pasujących nie jest potwierdzone jako dostępne z wysyłką do Polski. Dla ogniwa 3000 mAh sklep podaje 81,1 × 49,8 × 5,7 mm, a karta producenta maks. 62,5 × 50,5 × 7,55 mm. Kieszeń na ogniwo projektujemy dopiero po zmierzeniu kupionego egzemplarza.
+
+**DAC.** Pico Audio Pack ma wzmacniacz słuchawkowy, gniazdo 3,5 mm i nie ma RCA. Jest zrobiony pod Raspberry Pi Pico, więc łączymy go z Pi Zero przewodami (I²S, zasilanie, wyciszenie). Sterownik `hifiberry-dac` powinien pasować, bo układ nie wymaga konfiguracji przez I²C; sprawdzamy to na prototypie. **[?]** Głośność reguluje MPD.
+
+Plan B, DAC Pro, ma lepszy układ, ale jest dwa razy większy i wymusza grubszą obudowę.
+
+InnoMaker DAC Mini odpadł: według katalogu producenta jest sprzedawany już tylko przez Amazon Japan (ustalenie Codexa).
 
 **Kółko.** Średnica 34,4 mm, wysokość 6 mm, 24 ząbki na obrót. Trwałość według producenta 200 000 obrotów, więc mocowanie ma pozwalać na wymianę.
 
 ### Piny (BCM)
 
-Przydział omija piny obu DAC-ów, więc zmiana DAC-a nie wymaga zmiany okablowania.
+Przydział omija piny obu DAC-ów, więc przewody ekranu i kółka zostają bez zmian nawet po zmianie DAC-a. Zmieniają się wtedy linia wyciszenia i sterownik.
 
 | Układ | Piny |
 |---|---|
-| I²C (DAC) | 2, 3 |
-| I²S (DAC) | 18, 19, 20, 21 |
-| Zajęte przez DAC | 6 (wyciszenie InnoMaker), 26 (rezerwa IR InnoMaker), 27 (wyciszenie DAC Pro) |
+| I²C (tylko DAC Pro) | 2, 3 |
+| I²S (DAC) | 18, 19, 21; 20 zarezerwowany |
+| Wyciszenie | 6 (Pico Audio Pack) albo 27 (DAC Pro) |
 | Ekran SPI | CS 8, MOSI 10, SCLK 11, DC 25, reset 24, podświetlenie 13 |
 | Kółko | enkoder 5 i 12, środek 16, kierunki 4, 17, 22, 23 |
-| Wolne | 7, 9, 14, 15 |
+| Wolne | 7, 9, 14, 15, 26 |
 
 Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i reset są przeniesione. COMA i COMB kółka idą do masy, wejścia mają podciąganie wewnętrzne.
 
@@ -106,14 +114,14 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 - **MPD** odtwarza i indeksuje bibliotekę, grając prosto na DAC przez ALSA. FLAC obsługuje natywnie, ALAC przez FFmpeg. **[?]**
 - **Interfejs** w Pythonie we własnym środowisku: Artyści, Albumy, Utwory, Teraz odtwarzane, Bluetooth, Importuj, Wyłącz.
 - **Bluetooth** (BlueZ i PipeWire) dochodzi dopiero po działającym torze przewodowym. Wyjście wybiera użytkownik w menu; naraz gra jedno.
-- AirPods Pro 2: na początek kodek SBC, bo Debian nie dostarcza AAC. Są zgłoszenia braku dźwięku, więc wymaga to testu. Domowy DAC: LDAC lub aptX, jeśli odbiornik je obsługuje. **[?]**
+- AirPods Pro 2 obsługują SBC i AAC. SBC powinien działać od razu; dostępność AAC zależy od wydania systemu, więc sprawdzamy ją w konkretnym obrazie. Są zgłoszenia braku dźwięku, więc wymaga to testu. Domowy DAC: LDAC lub aptX, jeśli odbiornik je obsługuje. **[?]**
 - Kółko: obrót zmienia pozycję na liście albo głośność, środek wybiera, góra cofa, lewo i prawo zmieniają utwór, dół to play i pauza. **[P]**
 
 ### Karta
 
-- System na partycji tylko do odczytu, muzyka na partycji exFAT, baza MPD i ustawienia na małej partycji zapisywalnej.
+- System na partycji tylko do odczytu, muzyka na partycji exFAT. Baza MPD, ustawienia i parowania Bluetooth są na małej partycji zapisywalnej ext4, a logi w pamięci RAM.
 - Muzyka jest zapisywalna tylko w trybie **Importuj**: montowanie do zapisu, kopiowanie przez Wi‑Fi, synchronizacja, powrót do odczytu, odświeżenie bazy.
-- Kartę można też wyjąć i wgrać pliki czytnikiem.
+- Kartę można też wyjąć i wgrać pliki czytnikiem, ale tylko po pełnym wyłączeniu.
 
 ## Obudowa
 
@@ -126,9 +134,9 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 
 1. **Projekt** – ten dokument i dashboard.
 2. **Zamówienie** – potwierdzone piny, wymiary i wysyłka. Zakupy robi użytkownik.
-3. **Prototyp na biurku** – Pi, DAC, ekran, zasilanie. 20 zimnych startów z baterii, godzina FLAC bez trzasków, zmierzony pobór i temperatura.
+3. **Prototyp na biurku** – Pi, DAC, ekran, zasilanie. 20 zimnych startów z baterii z podłączonymi wszystkimi częściami i włączonym Wi‑Fi, godzina FLAC bez trzasków, HD 25 grają wystarczająco głośno. Zmierzony pobór i temperatura: po kablu, przy pełnej jasności i podczas ładowania.
 4. **Kółko i interfejs** – album da się wybrać samym kółkiem, RAM wystarcza z prawdziwą biblioteką.
-5. **Bluetooth i import** – AirPods Pro 2 grają, 20 wyłączeń bez błędów karty.
+5. **Bluetooth i import** – AirPods Pro 2 grają, pobór przy Bluetooth i imporcie jest zmierzony, 20 wyłączeń bez błędów karty.
 6. **Obudowa** – oba tyły pasują do wspólnego przodu, nic nie naciska na ogniwo.
 
 Etap obudowy zaczyna się od pomiaru prawdziwych części, nie od wymiarów ze sklepów.
@@ -139,10 +147,15 @@ Biblioteka do rysowania ekranu, wygląd menu, sposób montażu partycji tylko do
 
 ## Źródła
 
-- DAC InnoMaker: [instrukcja V1.7](https://github.com/INNO-MAKER/HIFI-DAC-Hat-For-Raspberry-Pi) (piny, sterownik `allo-boss-dac-pcm512x-audio`)
+- DAC: [Pico Audio Pack](https://www.berrybase.de/en/raspberry-pi-pico-audio-pack-line-out-and-headphone-amplifier)
+- Ogniwo 3000 mAh: [sklep](https://www.berrybase.de/en/soldered-li-ion-akku-lithium-polymer-605080-3-7v-3000mah-mit-2-pin-jst-stecker), [karta producenta](https://cms.soldered.com/products/333286/documents/soldered-datasheet/333286_soldered-datasheet_2b1ad7.pdf)
 - DAC Pro: [dokumentacja Raspberry Pi](https://www.raspberrypi.com/documentation/accessories/audio.html)
 - Ekran: [Waveshare](https://www.waveshare.com/wiki/2.4inch_LCD_Module)
 - Kółko: [rysunek producenta](https://cdn-shop.adafruit.com/product-files/5001/ANO+Encoder.jpg), [Adafruit](https://learn.adafruit.com/ano-rotary-encoder)
 - Ładowarka: [Adafruit 6106](https://www.adafruit.com/product/6106)
 - MPD: [wtyczki](https://mpd.readthedocs.io/en/stable/plugins.html)
 - AAC w Debianie: [tookmund.com](https://tookmund.com/2024/02/aac-and-debian)
+
+## Recenzje
+
+Codex ocenił projekt dwa razy 19.12.2026. Po drugiej recenzji: zmieniony DAC, opisany układ Pi i DAC obok siebie, ostrożniejszy zapis o 17 mm, rozbieżność wymiarów ogniwa, miejsce zapisu ustawień, szersze testy zasilania. Wersji po tych poprawkach jeszcze nie oceniał.

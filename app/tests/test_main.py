@@ -4,7 +4,8 @@ import pytest
 
 from diypod.__main__ import NoSystem, run_once
 from diypod.fake import FakePlayer, FakeSystem
-from diypod.menu import Event, Menu, MessageView, SystemFailed
+from diypod.menu import Menu, MessageView, SystemFailed
+from tests.test_menu import go
 from tests.test_io_pi import EV_KEY, EV_REL, packet
 
 
@@ -47,9 +48,7 @@ def test_tick_runs_every_half_second_even_while_wheel_turns(pipe):
 
 def test_without_system_module_menu_says_so():
     menu = Menu(FakePlayer(), NoSystem())
-    for _ in range(6):
-        menu.handle(Event.CW)
-    menu.handle(Event.SELECT)
+    go(menu, "Wyłącz")
     assert menu.view() == MessageView("Nie udało się wyłączyć")
     with pytest.raises(SystemFailed):
         NoSystem().import_start()

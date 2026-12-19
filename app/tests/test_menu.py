@@ -7,9 +7,9 @@ def make(tracks=DEMO, clock=None):
     return p, s, Menu(p, s, clock=clock or (lambda: 0.0))
 
 
-def go(m, row):
-    """Z menu głównego wejdź do wiersza o podanym numerze."""
-    for _ in range(row):
+def go(m, label):
+    """Z menu głównego wejdź do wiersza o podanej nazwie."""
+    for _ in range(m.view().rows.index(label) - m.view().selected):
         m.handle(Event.CW)
     m.handle(Event.SELECT)
 
@@ -25,7 +25,7 @@ def test_wheel_stops_at_both_ends():
     assert m.view().selected == 0
     for _ in range(50):
         m.handle(Event.CW)
-    assert m.view().selected == 6
+    assert m.view().selected == len(m.view().rows) - 1
 
 
 def test_play_album_by_wheel_only():
@@ -81,7 +81,7 @@ def test_transport_keys_work_from_any_list():
 
 def test_now_playing_when_nothing_plays():
     _, _, m = make()
-    go(m, 3)
+    go(m, "Teraz odtwarzane")
     assert m.view() == MessageView("Nic nie gra")
 
 
@@ -119,12 +119,12 @@ def test_player_dying_during_playback_recovers_to_now_playing():
 def test_poweroff_works_when_player_is_down():
     p, s, m = make()
     p.down = True
-    go(m, 6)
+    go(m, "Wyłącz")
     assert s.calls[-1] == ("poweroff",)
 
 
 def connect_headphones(m):
-    go(m, 4)
+    go(m, "Bluetooth")
     m.handle(Event.CW)
     m.handle(Event.SELECT)
 
@@ -174,7 +174,7 @@ def test_first_tick_selects_dac_once():
 
 def test_import_locks_menu_until_back():
     p, s, m = make()
-    go(m, 5)
+    go(m, "Importuj")
     assert p.calls[-1] == ("pause",)
     assert s.calls[-1] == ("import_start",)
     assert m.view() == MessageView("Tryb importu")
@@ -190,7 +190,7 @@ def test_import_locks_menu_until_back():
 
 def test_failed_import_stop_stays_in_import():
     p, s, m = make()
-    go(m, 5)
+    go(m, "Importuj")
     s.fail = True
     m.handle(Event.BACK)
     assert m.view() == MessageView("Import jeszcze trwa")
@@ -203,7 +203,7 @@ def test_failed_import_stop_stays_in_import():
 def test_failed_import_start_returns_to_menu():
     _, s, m = make()
     s.fail = True
-    go(m, 5)
+    go(m, "Importuj")
     assert m.view() == MessageView("Nie udało się włączyć importu")
     m.handle(Event.BACK)
     assert isinstance(m.view(), ListView)
@@ -224,7 +224,7 @@ def test_screen_sleeps_and_first_event_only_wakes():
 def test_screen_stays_on_during_import():
     t = [0.0]
     _, _, m = make(clock=lambda: t[0])
-    go(m, 5)
+    go(m, "Importuj")
     t[0] = 600.0
     m.tick()
     assert m.awake
@@ -232,7 +232,7 @@ def test_screen_stays_on_during_import():
 
 def test_poweroff_pauses_first():
     p, s, m = make()
-    go(m, 6)
+    go(m, "Wyłącz")
     assert p.calls[-1] == ("pause",)
     assert s.calls[-1] == ("poweroff",)
     assert m.view() == MessageView("Wyłączanie…")
@@ -255,3 +255,38 @@ def test_momentary_bluetooth_error_does_not_stop_music():
     s.bt_devices = working
     m.tick()
     assert len(p.calls) == n
+
+
+def test_only_main_menu_is_split():
+    _, _, m = make()
+    assert m.view().split and m.view().arrow
+    m.handle(Event.SELECT)
+    assert not m.view().split and m.view().arrow
+
+
+def test_track_list_has_no_arrow():
+    _, _, m = make()
+    go(m, "Utwory")
+    assert not m.view().arrow
+
+
+def test_lists_show_play_state():
+    p, _, m = make()
+    assert m.view().playing is None
+    for _ in range(4):
+        m.handle(Event.SELECT)
+    m.handle(Event.BACK)
+    assert m.view().playing is True
+    m.handle(Event.PLAY)
+    assert m.view().playing is False
+
+
+def test_now_playing_shows_position_in_queue():
+    _, _, m = make()
+    m.handle(Event.CW)
+    for _ in range(2):
+        m.handle(Event.SELECT)
+    n = len(m.view().rows)
+    m.handle(Event.CW)
+    m.handle(Event.SELECT)
+    assert (m.view().now.position, m.view().now.count) == (2, n)

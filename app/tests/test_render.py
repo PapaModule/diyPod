@@ -1,18 +1,27 @@
+import re
+from pathlib import Path
+
 import pytest
 
+from diypod import menu
 from diypod.menu import ListView, MessageView, Now, NowView, Track
-from diypod.render import FONT, INK, PAPER, fit, render, window
+from diypod.render import FONT, H, HALF, ROW, ROWS, TITLE, W, fit, render, window, wrap
 
 TRACK = Track("a.flac", "Zażółć gęślą jaźń " * 10, "Zespół Żółw", "Gęślą jaźń")
 
 
 def now(elapsed=10.0, duration=200.0, volume=30):
-    return NowView(Now(TRACK, elapsed, duration, True, volume), "DAC")
+    return NowView(Now(TRACK, elapsed, duration, True, volume, 3, 12), "DAC")
+
+
+def row_y(line):
+    return TITLE + line * ROW + ROW // 2
 
 
 @pytest.mark.parametrize("view", [
-    ListView("diyPod", ("Artyści", "Albumy"), 0),
-    ListView("Utwory", tuple(f"Utwór {i}" for i in range(5000)), 4999),
+    ListView("diyPod", ("Artyści", "Albumy"), 0, arrow=True, split=True),
+    ListView("Utwory", tuple(f"Utwór {i}" for i in range(5000)), 4999, playing=True),
+    ListView("Bluetooth", ("✓ Kabel", "AirPods"), 0, playing=False),
     now(),
     MessageView("Czekam na odtwarzacz"),
 ])
@@ -30,6 +39,15 @@ def test_short_title_unchanged():
     assert fit("Łąka", FONT, 290) == "Łąka"
 
 
+def test_title_wraps_to_two_lines():
+    assert wrap("Łąka", FONT, 170) == ["Łąka"]
+    lines = wrap("Wagon restauracyjny do Łodzi", FONT, 170)
+    assert len(lines) == 2 and " ".join(lines) == "Wagon restauracyjny do Łodzi"
+    for text in ("Zażółć gęślą jaźń " * 10, "W" * 200, ""):
+        lines = wrap(text, FONT, 170)
+        assert 1 <= len(lines) <= 2 and all(FONT.getlength(x) <= 170 for x in lines)
+
+
 def test_window_keeps_selection_visible():
     assert list(window(3, 2, 7)) == [0, 1, 2]
     for sel in range(5000):
@@ -37,17 +55,48 @@ def test_window_keeps_selection_visible():
         assert sel in w and len(w) == 7 and w[0] >= 0 and w[-1] < 5000
 
 
-def test_selected_row_is_inverted():
+def test_selected_row_stands_out():
     img = render(ListView("diyPod", ("Artyści", "Albumy"), 1))
-    assert img.getpixel((2, 30 + 15)) == PAPER
-    assert img.getpixel((2, 60 + 15)) == INK
+    assert img.getpixel((2, row_y(0))) == img.getpixel((2, row_y(5)))
+    assert img.getpixel((2, row_y(1))) != img.getpixel((2, row_y(5)))
+
+
+def test_main_menu_fits_without_scrolling():
+    assert ROWS == 8 and TITLE + ROWS * ROW == H
 
 
 def test_long_rows_never_reach_the_right_edge():
     img = render(ListView("T" * 200, ("W" * 200, "W" * 200), 1))
-    assert {img.getpixel((319, y)) for y in range(31, 60)} == {PAPER}
+    assert len({img.getpixel((W - 1, y)) for y in range(TITLE + 1, TITLE + ROW)}) == 1
+
+
+def test_split_menu_keeps_text_on_its_half():
+    short = render(ListView("diyPod", ("A",), 0, arrow=True, split=True))
+    long = render(ListView("T" * 200, ("W" * 200,), 0, arrow=True, split=True))
+    right = (HALF, 0, W, H)
+    assert short.crop(right).tobytes() == long.crop(right).tobytes()
+
+
+def test_play_state_is_visible_in_lists():
+    rows = ("A",)
+    shots = {render(ListView("X", rows, 0, playing=p)).tobytes() for p in (None, True, False)}
+    assert len(shots) == 3
+
+
+def test_scroll_position_is_visible_only_in_long_lists():
+    bar = (W - 6, TITLE, W, H)
+    short = render(ListView("X", ("A",) * ROWS, 3)).crop((W - 6, TITLE, W, TITLE + ROW))
+    top, bottom = (render(ListView("X", ("A",) * 100, i)).crop(bar) for i in (0, 99))
+    assert len(short.getcolors()) == 1
+    assert len(top.getcolors()) == 2 and top.tobytes() != bottom.tobytes()
 
 
 @pytest.mark.parametrize("elapsed,duration", [(0.0, 0.0), (500.0, 200.0), (3700.0, 7200.0)])
 def test_odd_times_do_not_crash(elapsed, duration):
     render(now(elapsed, duration))
+
+
+def test_every_interface_character_is_in_the_font():
+    missing = bytes(FONT.getmask("\uffff"))
+    used = set("".join(re.findall(r'"([^"\n]*)"', Path(menu.__file__).read_text())) + "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ…–♪-:") - set(" ✓")
+    assert [c for c in sorted(used) if bytes(FONT.getmask(c)) == missing] == []

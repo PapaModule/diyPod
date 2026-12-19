@@ -47,6 +47,8 @@ class Now:
     duration: float
     playing: bool
     volume: int
+    position: int = 0  # miejsce w kolejce, od 1
+    count: int = 0
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,9 @@ class ListView:
     title: str
     rows: tuple[str, ...]
     selected: int
+    arrow: bool = False  # wybór prowadzi do kolejnego ekranu
+    split: bool = False  # druga połowa ekranu na okładkę
+    playing: bool | None = None  # None: nic nie gra
 
 
 @dataclass(frozen=True)
@@ -98,8 +103,11 @@ class MessageView:
 
 
 class _List:
-    def __init__(self, title: str, items: list[tuple[str, Callable[[], None]]], empty: str = "Brak muzyki"):
+    def __init__(self, title: str, items: list[tuple[str, Callable[[], None]]], arrow: bool = False,
+                 split: bool = False, empty: str = "Brak muzyki"):
         self.title = title
+        self.arrow = arrow
+        self.split = split
         self.rows = tuple(label for label, _ in items)
         self.actions = [action for _, action in items]
         self.empty = empty
@@ -145,7 +153,7 @@ class Menu:
             ("Bluetooth", self._bluetooth),
             ("Importuj", self._import),
             ("Wyłącz", self._poweroff),
-        ])]
+        ], arrow=True, split=True)]
 
     # --- wejście i wyjście ---
 
@@ -184,7 +192,7 @@ class Menu:
             return NowView(self._now, self._output or "DAC") if self._now else MessageView("Nic nie gra")
         if not top.rows:
             return MessageView(top.empty)
-        return ListView(top.title, top.rows, top.selected)
+        return ListView(top.title, top.rows, top.selected, top.arrow, top.split, self._now.playing if self._now else None)
 
     # --- zdarzenia ---
 
@@ -223,15 +231,15 @@ class Menu:
     # --- muzyka ---
 
     def _artists(self) -> None:
-        self._stack.append(_List("Artyści", [(a, lambda a=a: self._albums_of(a)) for a in self._player.artists()]))
+        self._stack.append(_List("Artyści", [(a, lambda a=a: self._albums_of(a)) for a in self._player.artists()], arrow=True))
 
     def _albums_of(self, artist: str) -> None:
         albums = self._player.albums(artist)
-        self._stack.append(_List(artist, [(a.name, lambda a=a: self._album(a)) for a in albums]))
+        self._stack.append(_List(artist, [(a.name, lambda a=a: self._album(a)) for a in albums], arrow=True))
 
     def _all_albums(self) -> None:
         albums = self._player.albums()
-        self._stack.append(_List("Albumy", [(f"{a.name} – {a.artist}", lambda a=a: self._album(a)) for a in albums]))
+        self._stack.append(_List("Albumy", [(f"{a.name} – {a.artist}", lambda a=a: self._album(a)) for a in albums], arrow=True))
 
     def _album(self, album: Album) -> None:
         self._push_tracks(album.name, self._player.tracks(album), lambda t: t.title)

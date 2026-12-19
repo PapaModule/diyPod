@@ -82,9 +82,10 @@ def test_play_replaces_queue_and_starts_at_position():
 
 
 def test_now():
-    _, p = player(status={"state": "pause", "volume": "40", "elapsed": "12.5", "duration": "200.1"},
+    _, p = player(status={"state": "pause", "volume": "40", "elapsed": "12.5", "duration": "200.1",
+                          "song": "2", "playlistlength": "12"},
                   currentsong={"file": "x/a.flac", "title": "T", "artist": "A", "album": "B"})
-    assert p.now() == Now(Track("x/a.flac", "T", "A", "B"), 12.5, 200.1, False, 40)
+    assert p.now() == Now(Track("x/a.flac", "T", "A", "B"), 12.5, 200.1, False, 40, 3, 12)
 
 
 def test_now_is_none_when_stopped():

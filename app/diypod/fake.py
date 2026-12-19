@@ -78,7 +78,7 @@ class FakePlayer:
         self._check()
         if not self.queue:
             return None
-        return Now(self.queue[self.index], self.elapsed, 215.0, self.playing, self.volume)
+        return Now(self.queue[self.index], self.elapsed, 215.0, self.playing, self.volume, self.index + 1, len(self.queue))
 
     def set_output(self, name: str) -> None:
         self._record("set_output", name)

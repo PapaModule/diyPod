@@ -130,7 +130,8 @@ class MpdPlayer:
         if status["state"] == "stop" or "file" not in song:
             return None
         return Now(_track(song), float(status.get("elapsed", 0)), float(status.get("duration", 0)),
-                   status["state"] == "play", int(status.get("volume", 0)))
+                   status["state"] == "play", int(status.get("volume", 0)),
+                   int(status.get("song", 0)) + 1, int(status.get("playlistlength", 0)))
 
     def set_output(self, name: str) -> None:
         with self._mpd() as c:

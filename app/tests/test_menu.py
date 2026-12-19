@@ -545,3 +545,41 @@ def test_releasing_back_does_not_wake_the_screen():
     m.tick()
     m.handle(Event.BACK_RELEASE)
     assert not m.awake
+
+
+def test_hold_counts_even_when_released_between_ticks():
+    _, _, m, clock = deep()
+    m.handle(Event.BACK)
+    clock.now += 0.6
+    m.handle(Event.BACK_RELEASE)
+    assert m.view().title == "diyPod"
+
+
+def test_same_album_title_in_another_folder_does_not_borrow_the_cover():
+    clock = Clock()
+    p, _, m = make([Track(f"{a}/Live/1.flac", "T", a, "Live") for a in "AB"], clock=clock)
+    p.cover = lambda t: t.artist.encode()
+    play_first(m)
+    rest(m, clock)
+    p.queue = [p.library[1]]
+    m.handle(Event.PLAY)
+    assert m.view().cover is None
+
+
+def test_first_music_after_import_brings_a_cover_to_the_menu():
+    clock = Clock()
+    p, _, m = make([], clock=clock)
+    rest(m, clock)
+    p.library = list(DEMO)
+    p.cover = lambda t: b"x"
+    rest(m, clock)
+    assert m.view().cover == b"x"
+
+
+def test_import_refreshes_the_menu_cover():
+    p, m, clock = with_covers()
+    rest(m, clock)
+    go(m, "Importuj")
+    m.handle(Event.BACK)
+    rest(m, clock)
+    assert len(p.asked) == 2

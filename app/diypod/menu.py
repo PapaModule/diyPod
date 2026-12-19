@@ -195,6 +195,7 @@ class Menu:
 
     def handle(self, event: Event) -> None:
         if event is Event.BACK_RELEASE:
+            self._check_hold()
             self._back_since = None
             return
         self._last_event = self._clock()
@@ -208,11 +209,14 @@ class Menu:
         except PlayerUnavailable:
             self._wait_for_player()
 
-    def tick(self) -> None:
+    def _check_hold(self) -> None:
         if self._back_since is not None and self._clock() - self._back_since >= HOLD:
             self._back_since = None
             if not isinstance(self._top, (_Import, _Off)):
                 del self._stack[1:]
+
+    def tick(self) -> None:
+        self._check_hold()
         if self._clock() - self._turned_at >= LETTER_HOLD:
             self._letters = False
         if isinstance(self._top, _Import):
@@ -350,8 +354,8 @@ class Menu:
 
     def _current_cover(self) -> bytes | None:
         """Przy zmianie albumu lepiej przez chwilę nie mieć okładki, niż pokazać cudzą."""
-        same = self._cover_track and self._cover_track.album == self._now.track.album
-        return self._cover if same else None
+        place = lambda t: (t.uri.rpartition("/")[0], t.album)
+        return self._cover if self._cover_track and place(self._cover_track) == place(self._now.track) else None
 
     def _load_cover(self) -> None:
         # shortcut: pierwsze wczytanie okładki blokuje kółko, przenieść do wątku, jeśli na urządzeniu trwa ponad 0,3 s
@@ -359,8 +363,8 @@ class Menu:
             return
         track = self._now.track if self._now else None
         if track is None and self._want_random_cover:
-            self._want_random_cover = False
             albums = self._player.albums()
+            self._want_random_cover = not albums
             tracks = self._player.tracks(random.choice(albums)) if albums else []
             track = tracks[0] if tracks else None
         if track and track != self._cover_track:
@@ -435,6 +439,7 @@ class Menu:
             return
         self._stack.pop()
         self._cover_track = None
+        self._want_random_cover = True
         self._player.update_library()
 
     def _poweroff(self) -> None:

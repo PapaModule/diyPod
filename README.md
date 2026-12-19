@@ -35,4 +35,16 @@ Reszta elektroniki i oprogramowanie są wspólne. To modele do przymiarki: grubo
 
 Każda zmiana w projekcie trafia do osobnego commita.
 
+## Autor i licencja
+
+Autor: PapaModule, [patch.audio](https://patch.audio)
+
+| Co | Licencja |
+|---|---|
+| Kod: `app/`, strona i dashboard (HTML, CSS, JS) | [MIT](LICENSE) |
+| Sprzęt: `hardware/` z modelem obudowy i plikami STL, `dashboard/obudowa.json` | [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt) |
+| Opisy i obrazy: `docs/`, pliki README, teksty strony, SVG i PNG | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+
+Font Liberation w `app/diypod/fonts/` ma [własną licencję](app/diypod/fonts/LICENSE) (SIL OFL 1.1).
+
 iPod jest znakiem towarowym Apple. diyPod nie jest związany z Apple ani z producentami części.

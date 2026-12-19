@@ -4,65 +4,7 @@
 <meta name="claude:search" content="Dashboard projektu diyPod: kieszonkowego odtwarzacza muzyki lossless z kółkiem, w duchu iPoda. Pokazuje etapy, dwie wersje urządzenia (ekran 2,4″ i 2″) w przekroju, listę zakupów do odhaczania z cenami, decyzje i otwarte sprawy. Ma też schemat połączeń i obracany model obudowy 3D. Rysunek urządzenia z działającym kółkiem służy jako menu. Różowe tło i biały odtwarzacz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0d15);--ink:light-dark(#141414,#f7eef2);--soft:light-dark(#5a5357,#c9b4be);--line:light-dark(#d9d3d6,#4d3541);--field:light-dark(#ff6aa2,#7d1f4b);--fink:light-dark(#141414,#fff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;overflow-x:clip}
-.in{max-width:1120px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px)}
-h1{font-size:clamp(38px,6vw,52px);line-height:1.05;margin:0 0 10px;font-weight:700}
-h2{font-size:32px;line-height:1.1;margin:0 0 20px;font-weight:700}
-h3{font-size:20px;line-height:1.25;margin:0 0 4px;font-weight:600}
-p{margin:0 0 12px;max-width:66ch}
-a{color:inherit;text-underline-offset:3px}
-:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.hero{background:var(--field);color:var(--fink)}
-.hero .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-/* przód w skali: 1 mm = --u */
-.pod{--u:clamp(3.5px,.45vw,4.4px);width:calc(80*var(--u));height:calc(116*var(--u));background:linear-gradient(#fff,#ececee);border-radius:calc(6*var(--u));box-shadow:inset 0 0 0 1px #c9c9cd,calc(3*var(--u)) calc(4*var(--u)) 0 rgb(0 0 0/.16);position:relative;color:#16202a;margin:0 auto}
-.scr{position:absolute;left:calc(15.5*var(--u));top:calc(7.0*var(--u));width:calc(49*var(--u));height:calc(37*var(--u));background:#fff;border-radius:calc(1.5*var(--u));box-shadow:inset 0 0 0 2px #3b444c;padding:4px 3px;display:flex;flex-direction:column}
-.scr a{flex:1;display:flex;align-items:center;padding:0 9px;font-size:15px;font-weight:600;line-height:1;text-decoration:none;color:#16202a}
-.scr a.on{background:#1c6cc8;color:#fff}
-.whl{position:absolute;left:calc(22.8*var(--u));top:calc(48.7*var(--u));width:calc(34.4*var(--u));height:calc(34.4*var(--u));border-radius:50%;background:#d3d4d8;box-shadow:inset 0 0 0 1px #b4b5ba}
-.whl button{position:absolute;border:0;background:none;color:#4a4c52;font:600 15px/1 inherit;cursor:pointer;width:64px;height:44px;left:calc(50% - 32px)}
-.whl .u{top:0}.whl .d{bottom:0}
-.whl .c{width:calc(15*var(--u));height:calc(15*var(--u));left:calc(50% - 7.5*var(--u));top:calc(50% - 7.5*var(--u));border-radius:50%;background:#fafafb;box-shadow:inset 0 0 0 1px #b4b5ba;font-size:14px}
-.now{font-size:20px;max-width:46ch}
-.cut{margin:22px 0 0;max-width:560px}
-.cut svg{display:block;width:100%;height:auto;overflow:visible}
-.cut text{font:600 4.6px "Source Sans 3",sans-serif;fill:#16202a;text-anchor:middle}
-.cut figcaption{display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:6px}
-ol.st{list-style:none;margin:0;padding:0}
-ol.st li{display:grid;grid-template-columns:56px minmax(0,1fr) 150px;gap:16px;padding:16px;border-top:1px solid var(--line)}
-ol.st b{font-size:34px;line-height:1;font-weight:700}
-ol.st p{margin:0;color:var(--soft)}
-ol.st .cur{background:var(--field);color:var(--fink);border-color:transparent}
-ol.st .cur p{color:inherit}
-ol.st span{font-weight:600;text-align:right}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-top:1px solid var(--line)}
-thead th{border:0;color:var(--soft);font-weight:600}
-td small{display:block;font-size:15px;color:var(--soft)}
-tfoot td{font-weight:600}tfoot tr:last-child td{border-top:2px solid}
-.shop{margin:30px 0 8px;font-size:22px}
-.buy{table-layout:fixed}.buy th:nth-child(2){width:90px}.buy th:nth-child(3){width:110px}.buy th:nth-child(4){width:30%}
-.buy label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.buy input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#d6216b}
-.buy tr:has(:checked) label span{text-decoration:line-through;opacity:.65}
-.scroll{overflow-x:auto}.scroll img{display:block;width:100%;min-width:720px;height:auto}.after{margin-top:16px}
-.view{background:light-dark(#fff,#e9e4e7);border-radius:10px;margin:18px 0 12px}.view img,.view canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;touch-action:pan-y;cursor:grab}.view [hidden],.ctl[hidden]{display:none}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px}.ctl button{font-family:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:8px;background:none;color:var(--ink);cursor:pointer}.ctl [aria-pressed=true]{background:var(--ink);color:var(--bg)}.ctl span{color:var(--soft)}
-ul{margin:0;padding-left:20px}li{margin-bottom:6px}ol.st li{margin:0}
-td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
-.no{font-weight:700;text-decoration:underline wavy #ff4f90 2px;text-underline-offset:4px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,72px)}
-dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px;color:var(--soft)}
-.alt{background:light-dark(#f3f1f2,#28141f)}
-footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
-@media(max-width:760px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}ol.st li{grid-template-columns:36px minmax(0,1fr)}ol.st span{grid-column:2;text-align:left}}
-@media(max-width:600px){.view img,.view canvas{aspect-ratio:1}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}.buy tr{grid-template-columns:70px 80px minmax(0,1fr)}.buy td:first-child{grid-column:1/-1}.buy tbody td:nth-child(2){padding-left:36px;grid-column:1}.buy tbody tr{grid-template-columns:96px 72px minmax(0,1fr)}.buy tfoot tr{grid-template-columns:minmax(0,1fr) auto}.buy tfoot td:first-child{grid-column:1}.buy tfoot td:nth-child(2){display:none}.buy tfoot td:last-child{grid-column:1/-1}.buy tfoot td:empty{display:none}tfoot tr:last-child td{border:0}tfoot tr:last-child{border-top:2px solid}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head><body>
+<link rel="stylesheet" href="styl.css"></head><body>
 
 <header class="hero" id="start"><div class="in">
 <div class="pod">
@@ -157,29 +99,11 @@ footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 </dl></section>
 </div>
 </main>
-<footer><div class="in"><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/specs/2026-12-19-diypod-design.md">Pełny projekt w prywatnym repo</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/plans/2026-12-19-diypod.md">Plan wykonania</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/hardware/wiring.md">Okablowanie</a></p><p>Stan na 19.12.2026. Projekt recenzował Codex.</p></div></footer>
+<footer><div class="in"><p><a href="https://papamodule.github.io/diyPod/">Publiczna strona projektu</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/specs/2026-12-19-diypod-design.md">Pełny projekt w repo</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/plans/2026-12-19-diypod.md">Plan wykonania</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/hardware/wiring.md">Okablowanie</a></p><p>Stan na 19.12.2026. Projekt recenzował Codex.</p></div></footer>
 
-<script>{
-const a=[...document.querySelectorAll('.scr a')],$=i=>document.getElementById(i);let n=0;
-const go=d=>{n=(n+d+a.length)%a.length;a.forEach((e,i)=>e.classList.toggle('on',i===n))};
-$('up').addEventListener('click',()=>go(-1));
-$('down').addEventListener('click',()=>go(1));
+<script src="strona.js"></script>
+<script>
 document.querySelectorAll('.buy input').forEach(e=>{try{e.checked=localStorage.getItem(e.id)==='1'}catch{}
 e.addEventListener('change',()=>{try{localStorage.setItem(e.id,e.checked?'1':'')}catch{}})});
-$('ok').addEventListener('click',()=>document.querySelector(a[n].getAttribute('href')).scrollIntoView());
-// model 3D ładuje się dopiero blisko ekranu; gdy się nie uda, zostaje obrazek
-const load=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
-const near=new IntersectionObserver(async es=>{
-if(!es.some(e=>e.isIntersecting))return;near.disconnect();
-try{
-const [d]=await Promise.all([fetch('obudowa.json').then(r=>r.json()),load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'),load('obudowa.js')]);
-$('model').hidden=false;const set=showCase($('model'),d,'ekran.png');$('still').hidden=true;$('ctl').hidden=false;
-let open=1;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const kind=k=>{set({kind:k});for(const x of ['24','20'])$('m-'+x).setAttribute('aria-pressed',x===k)};
-$('m-24').onclick=()=>kind('24');$('m-20').onclick=()=>kind('20');
-$('m-open').onclick=()=>{const a=open,b=open=1-open,t0=performance.now();$('m-open').textContent=b?'Złóż':'Rozłóż';
-const step=t=>{const q=calm?1:Math.min(1,(t-t0)/450);set({open:a+(b-a)*q*q*(3-2*q)});if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
-}catch(e){$('model').hidden=true;$('still').hidden=false}
-},{rootMargin:'400px'});near.observe($('obudowa'));
-}</script>
+</script>
 </body></html>

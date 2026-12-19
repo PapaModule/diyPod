@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>diyPod – odtwarzacz lossless z kółkiem</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kieszonkowy odtwarzacz muzyki lossless z obrotowym kółkiem: schemat, części, oprogramowanie i obudowa do druku 3D.">
+<meta property="og:title" content="diyPod"><meta property="og:description" content="Kieszonkowy odtwarzacz muzyki lossless z obrotowym kółkiem: schemat, części, oprogramowanie i obudowa do druku 3D."><meta property="og:image" content="https://papamodule.github.io/diyPod/dashboard/obudowa.png"><meta property="og:url" content="https://papamodule.github.io/diyPod/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff6aa2'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ff6aa2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="dashboard/styl.css">
+</head><body>
+
+<header class="hero" id="start"><div class="in">
+<div class="pod">
+<nav class="scr" aria-label="Sekcje"><a href="#potrafi" class="on">Co ma potrafić</a><a href="#schemat">Schemat</a><a href="#obudowa">Obudowa</a><a href="#czesci">Części</a><a href="#menu">Menu</a></nav>
+<div class="whl"><button class="u" id="up" aria-label="Poprzednia pozycja">▲</button><button class="c" id="ok" aria-label="Otwórz zaznaczoną sekcję">OK</button><button class="d" id="down" aria-label="Następna pozycja">▼</button></div>
+</div>
+<div>
+<h1>diyPod</h1>
+<p class="now">Kieszonkowy odtwarzacz muzyki lossless z kółkiem, które naprawdę się obraca. Do zbudowania samodzielnie.</p>
+<p>W środku Raspberry Pi Zero 2 W, karta microSD i osobny DAC. Dwie wersje różnią się ekranem, ogniwem i obudową.</p>
+<figure class="cut"><figcaption><h3>Ekran 2,4″: 80 × 116 × 17 mm</h3><span>2600 mAh, ok. 3,5–5 h grania</span></figcaption>
+<svg viewBox="0 0 116 17" role="img" aria-label="Przekrój wersji 2,4″: z przodu ekran, kółko i DAC, za nimi ogniwo; gniazda DAC-a są poniżej ogniwa"><rect width="116" height="17" rx="3" fill="#fff"/><rect x="4.2" y="1.7" width="43.3" height="5.8" fill="#cfe0ec"/><text x="25.9" y="6.2">ekran</text><rect x="48.1" y="1.0" width="38.1" height="6.6" fill="#d3d4d8"/><text x="67.2" y="5.9">kółko</text><rect x="86.8" y="1.7" width="24.6" height="3.3" fill="#f6dc83"/><rect x="99.4" y="1.7" width="12.0" height="6.6" fill="#f6dc83"/><text x="105.4" y="6.6">DAC</text><rect x="4.8" y="8.7" width="90.0" height="6.5" fill="#f4a9c5"/><text x="49.8" y="13.5">ogniwo</text></svg></figure>
+<figure class="cut"><figcaption><h3>Ekran 2″: 70 × 108 × 17 mm</h3><span>2100 mAh, ok. 3–4 h grania</span></figcaption>
+<svg viewBox="0 0 116 17" role="img" aria-label="Przekrój wersji 2″: z przodu ekran, kółko i DAC, za nimi ogniwo; gniazda DAC-a są poniżej ogniwa"><rect width="108" height="17" rx="3" fill="#fff"/><rect x="4.2" y="1.7" width="35.0" height="5.8" fill="#cfe0ec"/><text x="21.7" y="6.2">ekran</text><rect x="39.8" y="1.0" width="38.1" height="6.6" fill="#d3d4d8"/><text x="58.9" y="5.9">kółko</text><rect x="78.8" y="1.7" width="24.6" height="3.3" fill="#f6dc83"/><rect x="91.4" y="1.7" width="12.0" height="6.6" fill="#f6dc83"/><text x="97.4" y="6.6">DAC</text><rect x="4.8" y="9.1" width="81.5" height="6.1" fill="#f4a9c5"/><text x="45.5" y="13.8">ogniwo</text></svg></figure>
+<p style="margin-top:14px">Przekroje są w tej samej skali. Kółko wystaje jeszcze o 1 mm. Grubość i czas grania to szacunki do zmierzenia.</p>
+<p class="note"><b>Projekt w budowie.</b> Menu działa w symulatorze na Macu, a obudowa to wstępny model. Urządzenie nie zostało jeszcze złożone ani zmierzone.</p>
+<p style="margin-top:18px"><a href="https://github.com/PapaModule/diyPod">Kod i pliki na GitHubie</a></p>
+</div></div></header>
+
+<main>
+<section id="potrafi"><div class="in"><h2>Co ma potrafić</h2><div class="two">
+<dl><dt>Lossless po kablu</dt><dd>Muzyka trafia cyfrowo do DAC-a PCM5100A, a z niego przez wzmacniacz na gniazdo 3,5 mm.</dd>
+<dt>Cała biblioteka w kieszeni</dt><dd>Karta microSD do 2 TB. Bez dysku twardego, więc wstrząsy nie szkodzą.</dd>
+<dt>Obsługa samym kółkiem</dt><dd>Obrót przewija listę, a szybki obrót skacze po literach.</dd></dl>
+<dl><dt>Dwa gniazda 3,5 mm</dt><dd>Słuchawki i wyjście liniowe do domowego wzmacniacza.</dd>
+<dt>Bluetooth</dt><dd>Do słuchawek bezprzewodowych i domowego sprzętu. Tu dźwięk jest stratny.</dd>
+<dt>Import przez Wi‑Fi</dt><dd>Karta jest otwarta do zapisu tylko w trybie „Importuj”, więc wyłączenie nie powinno jej uszkodzić.</dd></dl>
+</div></div></section>
+
+<section id="schemat" class="alt"><div class="in"><h2>Jak to jest połączone</h2>
+<p>Raspberry Pi czyta muzykę z karty i wysyła ją cyfrowo do DAC-a. Zasilanie (różowe linie) idzie z ogniwa przez ładowarkę, która robi z niego 5 V.</p>
+<div class="scroll"><img src="dashboard/schemat.svg" alt="Schemat połączeń: USB-C i ogniwo do ładowarki, 5 V do Raspberry Pi i DAC-a, kółko i karta do Raspberry Pi, z niego obraz na ekran i dźwięk do DAC-a, dalej słuchawki i wzmacniacz" width="960" height="500"></div>
+<p class="after">Dokładne piny i zasady bezpieczeństwa przy ogniwie są w <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/wiring.md">tabeli okablowania</a>.</p>
+</div></section>
+
+<section id="obudowa"><div class="in"><h2>Obudowa do druku 3D, w dwóch wersjach</h2>
+<p>Obie mają 17 mm grubości. Na przodzie trzymają się ekran, kółko i DAC, na tyle Raspberry Pi, ładowarka i ogniwo. Połówki łączą cztery śruby M2.</p>
+<div class="view"><img id="still" src="dashboard/obudowa.png" alt="Złożone wersje z ekranem 2,4 cala i 2 cale oraz większa z nich rozłożona na części: przód, ekran, kółko i DAC, Raspberry Pi, ładowarka i ogniwo, tył"><canvas id="model" tabindex="0" role="img" aria-label="Obracany model obudowy. Strzałki obracają." hidden></canvas></div>
+<div class="ctl" id="ctl" hidden><button id="m-24" aria-pressed="true">Ekran 2,4″</button><button id="m-20" aria-pressed="false">Ekran 2″</button><button id="m-open">Złóż</button><span>Przeciągnij, żeby obrócić.</span></div>
+<div class="scroll"><img src="dashboard/uklad.svg" alt="Rzuty obu wersji: przód z wymiarami, rozmieszczenie części w środku i dolna krawędź z gniazdami" width="1091" height="475"></div>
+<div class="two after"><div><h3 class="shop">Skąd te wymiary</h3><ul><li>Szerokość: Raspberry Pi leży obok ogniwa, a w wersji 2,4″ także płytka ekranu ma 70,5 mm.</li><li>Długość: ekran, kółko i DAC leżą jeden pod drugim. Przez to pod kółkiem zostaje 33 mm gładkiego przodu.</li><li>Grubość: kółko, za nim ogniwo. Mniejszy ekran jej nie zmienia.</li><li>Dla porównania iPod Classic miał 62 × 104 mm.</li></ul></div>
+<div><h3 class="shop">Pliki</h3><ul><li>Wersja 2,4″: <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/24-przod.stl">przód</a>, <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/24-tyl.stl">tył</a></li><li>Wersja 2″: <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/20-przod.stl">przód</a>, <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/out/20-tyl.stl">tył</a></li><li><a href="https://github.com/PapaModule/diyPod/blob/main/hardware/case/README.md">Model parametryczny i montaż</a></li></ul><p style="margin-top:12px"><b>Nie drukuj ich jeszcze na gotowo.</b> Wysokości części i położenie gniazd to szacunki do zmierzenia.</p></div></div>
+</div></section>
+
+<section id="czesci" class="alt"><div class="in"><h2>Części: ok. 440 albo ok. 500 zł</h2>
+<p>Wszystko pochodzi z europejskich sklepów. Kwoty to części wspólne i jedna wersja z wysyłką do Polski, bez obudowy i karty; w wersji 2″ dochodzi wysyłka ogniwa. Ceny z 19.12.2026.</p>
+<h3 class="shop">Wspólne</h3>
+<table class="stack"><thead><tr><th>Część</th><th>Cena</th><th>Przykładowy sklep</th></tr></thead><tbody>
+<tr><td>Raspberry Pi Zero 2 WH<small>komputer z wlutowanymi pinami</small></td><td class="n">23,90 €</td><td><a href="https://www.berrybase.de/en/raspberry-pi-zero-2-wh">BerryBase</a></td></tr>
+<tr><td>Kółko Adafruit ANO na płytce<small>nr 6311, 34,4 mm średnicy</small></td><td class="n">11,30 €</td><td><a href="https://www.berrybase.de/en/search?search=ADA6311">BerryBase</a></td></tr>
+<tr><td>DAC Pico Audio Pack<small>PCM5100A, wzmacniacz słuchawkowy, 3,5 mm</small></td><td class="n">18,50 €</td><td><a href="https://www.berrybase.de/en/raspberry-pi-pico-audio-pack-line-out-and-headphone-amplifier">BerryBase</a></td></tr>
+<tr><td>Ładowarka bq25185 z wyjściem 5 V<small>nr 6106, USB-C</small></td><td class="n">8,90 €</td><td><a href="https://www.berrybase.de/en/adafruit-bq25185-charger-voltage-converter-for-batteries-from-500mah-jst-ph-2-pin-usb-dc-solar-5v-1a">BerryBase</a></td></tr>
+<tr><td>Przewody męsko-żeńskie, 40 szt.<small>do DAC-a</small></td><td class="n">1,60 €</td><td><a href="https://www.berrybase.de/en/search?search=jumper+dupont+cable+female+male">BerryBase</a></td></tr>
+<tr><td>Przewody żeńsko-żeńskie, 40 szt.<small>do kółka i zasilania</small></td><td class="n">1,60 €</td><td><a href="https://www.berrybase.de/en/search?search=40pin+jumper+dupont+cable+female+female">BerryBase</a></td></tr>
+<tr><td>Przedłużacz JST-PH 2 pin<small>do przecięcia: połowę z wtykiem lutujesz do gniazda od ogniwa</small></td><td class="n">0,90 €</td><td><a href="https://www.berrybase.de/en/extension-cable-2-pin-jst-ph-2.0mm-male-female-awg24-50cm">BerryBase</a></td></tr>
+<tr><td>Listwa kołkowa 20 pin<small>do wlutowania w płytkę kółka</small></td><td class="n">0,20 €</td><td><a href="https://www.berrybase.de/en/male-connector-1x-20-pin-rm-2.54-straight">BerryBase</a></td></tr>
+</tbody></table>
+<div class="two"><div><h3 class="shop">Wersja 2,4″</h3>
+<table class="stack"><thead><tr><th>Część</th><th>Cena</th><th>Przykładowy sklep</th></tr></thead><tbody>
+<tr><td>Ekran Waveshare 2,4″<small>240 × 320, ILI9341, z kablem 20 cm</small></td><td class="n">11,90 €</td><td><a href="https://www.berrybase.de/en/waveshare-2-4-lcd-displaymodul-240x320-pixel-4-draht-spi-ili9341-tft-65k-rgb-3-3-5v">BerryBase</a></td></tr>
+<tr><td>Ogniwo Akyga 2600 mAh<small>90 × 42 × 6,5 mm, z zabezpieczeniem PCM</small></td><td class="n">33,90 zł</td><td><a href="https://botland.com.pl/akumulatory-li-pol-1s-37v/15642-akumulator-li-pol-akyga-2600mah-1s-37v-zlacze-jst-bec-gniazdo-90x42x6mm-5904422343637.html">Botland</a></td></tr>
+</tbody></table>
+</div><div><h3 class="shop">Wersja 2″</h3>
+<table class="stack"><thead><tr><th>Część</th><th>Cena</th><th>Przykładowy sklep</th></tr></thead><tbody>
+<tr><td>Ekran Waveshare 2″<small>240 × 320, ST7789V, nr 17344, z kablem 20 cm</small></td><td class="n">14,27 €</td><td><a href="https://eckstein-shop.de/WaveShare-240320-General-2inch-IPS-LCD-Display-Module">Eckstein</a></td></tr>
+<tr><td>Ogniwo Akyga 2100 mAh<small>LP613381, 81,5 × 33 × 6,1 mm, z zabezpieczeniem PCM</small></td><td class="n">169 SEK</td><td><a href="https://www.electrokit.com/en/battery-lipo-3.7v-2100mah-bec">Electrokit</a></td></tr>
+</tbody></table>
+</div></div>
+<p class="after">Potrzebne są też lutownica, miernik, karta microSD i dostęp do drukarki 3D. Ogniwo litowe może się zapalić: przed podłączeniem sprawdź bieguny miernikiem.</p>
+</div></section>
+
+<section id="menu"><div class="in"><h2>Menu, które można już wypróbować</h2>
+<p>Aplikacja w Pythonie steruje odtwarzaczem MPD. Symulator działa na Macu, z przykładową biblioteką i bez dźwięku.</p>
+<div class="shots"><figure><img src="dashboard/ekran.png" width="320" height="240" alt="Menu główne z okładką po prawej"><figcaption>Menu główne</figcaption></figure><figure><img src="dashboard/menu-albumy.png" width="320" height="240" alt="Lista albumów"><figcaption>Albumy</figcaption></figure><figure><img src="dashboard/menu-odtwarzanie.png" width="320" height="240" alt="Ekran odtwarzania z okładką, postępem i głośnością"><figcaption>Teraz odtwarzane</figcaption></figure></div>
+<pre><code>git clone https://github.com/PapaModule/diyPod.git
+cd diyPod/app
+uv venv --managed-python --python 3.11 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python -m diypod.sim</code></pre>
+<p>Klawisze opisuje <a href="https://github.com/PapaModule/diyPod/blob/main/app/README.md">instrukcja aplikacji</a>.</p>
+</div></section>
+
+<div class="alt"><div class="in two">
+<section><h2>Dlaczego tak</h2><dl>
+<dt>Raspberry Pi zamiast mikrokontrolera</dt><dd>Gotowy odtwarzacz i Bluetooth, za cenę dłuższego startu i krótszej pracy na baterii.</dd>
+<dt>Karta zamiast dysku</dt><dd>Więcej miejsca i mniejszy pobór prądu.</dd>
+<dt>Mechaniczne kółko</dt><dd>Obraca się naprawdę, jak w pierwszym iPodzie.</dd></dl></section>
+<section><h2>Jeszcze niesprawdzone</h2><dl>
+<dt>Start z baterii</dt><dd>Przetwornica może się wyłączyć przy nagłym poborze.</dd>
+<dt>DAC z płytki dla Pico</dt><dd>Trzeba go połączyć z Pi Zero przewodami i sprawdzić sterownik.</dd>
+<dt>Czas grania i temperatura</dt><dd>To szacunki. Zmierzymy je w gotowym urządzeniu.</dd></dl></section>
+</div></div>
+</main>
+<footer><div class="in"><p><a href="https://github.com/PapaModule/diyPod">Repo na GitHubie</a></p><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/specs/2026-12-19-diypod-design.md">Pełny projekt</a></p><p>iPod jest znakiem towarowym Apple. diyPod nie jest związany z Apple ani z producentami części.</p></div></footer>
+<script src="dashboard/strona.js" data-base="dashboard/"></script>
+</body></html>

@@ -10,8 +10,8 @@ COLORS = {"ekran": "#26323c", "kółko": "#d3d4d8", "Raspberry Pi": "#57a773", "
           "ogniwo": "#ef7fa9", "przód": "#f7f7f8", "tył": "#c9ccd2"}
 PALE = {"ekran": "#cfe0ec", "kółko": "#d3d4d8", "Raspberry Pi": "#b9dcc0", "DAC": "#f6dc83", "ładowarka": "#d8d4f5",
         "ogniwo": "#f4a9c5"}
-SHORT = {"Raspberry Pi": "Pi", "ładowarka": "USB‑C"}
-S = 2.6  # piksele na milimetr
+SHORT = {"Raspberry Pi": "Pi"}
+S = 2.5  # piksele na milimetr
 
 
 def mesh(part):
@@ -27,59 +27,72 @@ def text(x, y, label, size=15, weight=600, anchor="middle"):
     return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}">{label}</text>'
 
 
-def plan(ox, oy, parts, covered=False):
-    """Rzut od przodu: obrys obudowy i części."""
-    out = [rect(ox, oy, p.W * S, p.L * S, "#f7f7f8", p.R)]
-    for name, b in parts:
-        x, y = ox + (p.W / 2 + b[0]) * S, oy + (p.L / 2 - b[4]) * S
-        w, h = (b[3] - b[0]) * S, (b[4] - b[1]) * S
-        out += [rect(x, y, w, h, PALE[name]), text(x + w * (0.32 if covered and name == "ogniwo" else 0.5), y + h / 2 + 5, SHORT.get(name, name))]
+def at(v, ox, oy, b):
+    """Prostokąt części (rzut od przodu) w pikselach: x, y, szerokość, wysokość."""
+    return ox + (v.W / 2 + b[0]) * S, oy + (v.L / 2 - b[-2]) * S, (b[-3] - b[0]) * S, (b[-2] - b[1]) * S
+
+
+def face(v, ox, oy):
+    """Przód z wymiarami."""
+    x, y, w, h = at(v, ox, oy, (v.LCD_ACTIVE[0], v.LCD_ACTIVE[1], 0, *v.LCD_ACTIVE[2:], 0))
+    out = [rect(ox, oy, v.W * S, v.L * S, "#f7f7f8", p.R), rect(x, y, w, h, PALE["ekran"], 0.5),
+           text(x + w / 2, y + h / 2 + 5, f"{v.image[0]:.0f} × {v.image[1]:.0f}")]
+    cx, cy = ox + v.W * S / 2, oy + (v.L / 2 - v.WHEEL[1]) * S
+    for r, fill in ((p.WHEEL_D / 2, PALE["kółko"]), (11.45, "#e6e7ea"), (4.05, "#f7f7f8")):
+        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * S:.1f}" fill="{fill}"/>')
+    return out + [text(cx, oy + v.L * S + 22, f"{v.W:.0f} mm"),
+                  f'<text transform="translate({ox - 10:.1f} {oy + v.L * S / 2:.1f}) rotate(-90)" font-size="15" '
+                  f'font-weight="600" text-anchor="middle">{v.L:.0f} mm</text>']
+
+
+def inside(v, ox, oy):
+    """Części w środku, widziane od przodu. DAC jest bliżej lica, więc leży na wierzchu."""
+    out = [rect(ox, oy, v.W * S, v.L * S, "#f7f7f8", p.R)]
+    for name, b in (("ogniwo", v.BATTERY), ("Raspberry Pi", v.PI), ("ładowarka", v.CHARGER), ("DAC", v.DAC)):
+        x, y, w, h = at(v, ox, oy, b)
+        out.append(rect(x, y, w, h, PALE[name]))
+        if name == "ładowarka":  # DAC ją częściowo zasłania, więc podpis idzie pionowo przy ścianie
+            out.append(f'<text transform="translate({x + 18:.1f} {y + h / 2:.1f}) rotate(-90)" font-size="13" '
+                       'font-weight="600" text-anchor="middle">ładowarka</text>')
+        else:
+            out.append(text(x + w / 2, y + h / 2 + 5, SHORT.get(name, name)))
     return out
 
 
-def edge(ox, oy, kind):
+def edge(v, ox, oy):
     """Dolna krawędź z gniazdami."""
-    out = [rect(ox, oy, p.W * S, p.DEPTH[kind] * S, "#f7f7f8", 1.5)]
-    for x in p.JACKS.values():
-        out.append(f'<circle cx="{ox + (p.W / 2 + x) * S:.1f}" cy="{oy + p.JACK_AXIS * S:.1f}" r="{1.75 * S:.1f}" fill="#16202a"/>')
-    out.append(rect(ox + (p.W / 2 + p.USB_X - 4.5) * S, oy + (p.USB_AXIS - 1.6) * S, 9 * S, 3.2 * S, "#16202a", 1.5))
-    return out + [text(ox + p.W * S + 8, oy + p.DEPTH[kind] * S / 2 + 5, f"{p.DEPTH[kind]:.0f} mm", 15, 600, "start")]
+    out = [rect(ox, oy, v.W * S, p.DEPTH * S, "#f7f7f8", 1.5)]
+    for x in v.JACKS.values():
+        out.append(f'<circle cx="{ox + (v.W / 2 + x) * S:.1f}" cy="{oy + p.JACK_AXIS * S:.1f}" r="{1.75 * S:.1f}" fill="#16202a"/>')
+    out.append(rect(ox + (v.W / 2 + v.USB_X - 4.5) * S, oy + (p.USB_AXIS - 1.6) * S, 9 * S, 3.2 * S, "#16202a", 1.5))
+    return out + [text(ox + v.W * S + 8, oy + p.DEPTH * S / 2 + 5, f"{p.DEPTH:.0f} mm", 15, 600, "start")]
 
 
-def layout() -> str:
-    top, xs = 66, (60, 350, 660)
-    out = []
-    for x, title, note in zip(xs, ("Przód", "Cienka w środku", "Grubsza w środku"),
-                              ("wspólny dla obu wersji", "ogniwo 2600 mAh obok Pi", "ogniwo 4000 mAh za Pi")):
-        out += [text(x, 28, title, 20, 700, "start"), text(x, 50, note, 15, 400, "start")]
-    out += plan(xs[0], top, [])
-    x0, y0, x1, y1 = p.LCD_ACTIVE
-    out += [rect(xs[0] + (p.W / 2 + x0) * S, top + (p.L / 2 - y1) * S, (x1 - x0) * S, (y1 - y0) * S, PALE["ekran"], 0.5),
-            text(xs[0] + p.W * S / 2, top + (p.L / 2 - (y0 + y1) / 2) * S + 5, "ekran 49 × 37")]
-    cx, cy = xs[0] + (p.W / 2 + p.WHEEL[0]) * S, top + (p.L / 2 - p.WHEEL[1]) * S
-    for r, fill in ((p.WHEEL_D / 2, PALE["kółko"]), (11.45, "#e6e7ea"), (4.05, "#f7f7f8")):
-        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * S:.1f}" fill="{fill}"/>')
-    out.append(text(cx, cy + (p.WHEEL_D / 2) * S + 20, "kółko 34 mm"))
-    common = [("Raspberry Pi", p.PI), ("DAC", p.DAC), ("ładowarka", p.CHARGER)]
-    out += plan(xs[1], top, [("ogniwo", p.BATTERY["thin"]), *common])
-    out += plan(xs[2], top, [("ogniwo", p.BATTERY["deep"]), *common], covered=True)
-    b = top + p.L * S
-    out += [text(xs[0] + p.W * S / 2, b + 24, f"{p.W:.0f} mm"),
-            f'<text transform="translate({xs[0] - 12} {top + p.L * S / 2}) rotate(-90)" font-size="15" font-weight="600" text-anchor="middle">{p.L:.0f} mm</text>',
-            text(xs[0], b + 62, "Dolna krawędź:", 15, 600, "start"),
-            text(xs[0], b + 82, "słuchawki, wyjście liniowe, USB‑C", 15, 400, "start")]
-    out += edge(xs[1], b + 34, "thin") + edge(xs[2], b + 34, "deep")
-    w, h = xs[2] + p.W * S + 80, b + 34 + p.DEPTH["deep"] * S + 20
-    label = "Rzuty obudowy diyPod: przód z ekranem i kółkiem oraz rozmieszczenie części w cienkiej i grubszej wersji"
+def drawing() -> str:
+    top, out, x = 66, [], 40
+    for kind in p.VERSIONS:
+        v = p.layout(kind)
+        out += [text(x, 28, f"Wersja {v.name}", 20, 700, "start"),
+                text(x, 50, f"ogniwo {v.mah} mAh, {v.cell[1]:g} × {v.cell[0]:g} × {v.cell[2]:g} mm".replace(".", ","), 15, 400, "start")]
+        x2 = x + v.W * S + 22
+        out += face(v, x, top) + inside(v, x2, top) + edge(v, x2, top + v.L * S + 16)
+        x = x2 + v.W * S + 96
+    w, h = x - 30, top + p.layout("24").L * S + 16 + p.DEPTH * S + 20
+    label = "Rzuty obudowy diyPod w dwóch wersjach: przód, rozmieszczenie części w środku i dolna krawędź z gniazdami"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" role="img" aria-label="{label}" '
             'font-family="Helvetica, Arial, sans-serif" fill="#16202a">'
             f'<rect width="{w:.0f}" height="{h:.0f}" rx="10" fill="#fff"/><g stroke="#16202a" stroke-width="1.2">'
-            + "".join(x for x in out if not x.startswith("<text")) + "</g>" + "".join(x for x in out if x.startswith("<text")) + "</svg>\n")
+            + "".join(q for q in out if not q.startswith("<text")) + "</g>" + "".join(q for q in out if q.startswith("<text")) + "</svg>\n")
+
+
+def model(kind):
+    v = p.layout(kind)
+    x0, y0, x1, y1 = v.LCD_ACTIVE
+    meshes = {"przód": front(v), **components(v), "tył": back(v)}
+    return {"screen": [x1 - x0, y1 - y0, (y0 + y1) / 2], "parts": {n: mesh(q) for n, q in meshes.items()}}
 
 
 if __name__ == "__main__":
-    (REPO / "dashboard/uklad.svg").write_text(layout())
-    sets = {kind: {**components(kind), "tył": back(kind)} for kind in p.DEPTH}
+    (REPO / "dashboard/uklad.svg").write_text(drawing())
     (REPO / "dashboard/obudowa.json").write_text(json.dumps(
-        {"colors": COLORS, "front": mesh(front()), **{k: {n: mesh(q) for n, q in parts.items()} for k, parts in sets.items()}},
-        ensure_ascii=False))
+        {"colors": COLORS, "versions": {k: model(k) for k in p.VERSIONS}}, ensure_ascii=False))

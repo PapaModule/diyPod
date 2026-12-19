@@ -31,7 +31,9 @@ Nazwy pinów według schematu Pimoroni (ustalenie Codexa).
 
 Nie łączyć wyjścia 3V3 płytki z 3,3 V Raspberry Pi.
 
-## Ekran Waveshare 2,4″
+## Ekran Waveshare 2,4″ albo 2″
+
+Oba mają te same wyprowadzenia i rozdzielczość. Różni się sterownik: 2,4″ to `ili9341`, 2″ to `st7789v`.
 
 | Ekran | BCM | Pin Pi |
 |---|---|---|

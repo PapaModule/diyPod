@@ -6,100 +6,123 @@ from build123d import Cylinder, Location, Vector
 import params as p
 from case import back, board, box, components, front, slab
 
-KINDS = ("thin", "deep")
-FRONT = front()
-BACKS = {k: back(k) for k in KINDS}
+LAYOUTS = {k: p.layout(k) for k in p.VERSIONS}
+FRONTS = {k: front(v) for k, v in LAYOUTS.items()}
+BACKS = {k: back(v) for k, v in LAYOUTS.items()}
+PARTS = {k: components(v) for k, v in LAYOUTS.items()}
+ON_FRONT = ("ekran", "kółko", "DAC")
+ON_BACK = ("Raspberry Pi", "ładowarka", "ogniwo")
+pytestmark = pytest.mark.parametrize("kind", list(LAYOUTS))
+SHIFTS = (1, 3, 6, 10, 15)
 
 
 def overlap(a, b):
     common = a & b
-    if common is None:
-        return 0.0
-    return sum(s.volume for s in common.solids())
+    return 0.0 if common is None else sum(s.volume for s in common.solids())
 
 
-@pytest.mark.parametrize("part", [FRONT, *BACKS.values()])
-def test_each_part_is_one_printable_solid(part):
-    assert len(part.solids()) == 1 and part.is_valid
+def move(part, dy=0.0, dd=0.0):
+    return Location((0, dy, -dd)) * part
 
 
-@pytest.mark.parametrize("kind,depth", [("thin", 17.0), ("deep", 24.0)])
-def test_outer_size(kind, depth):
-    size = (FRONT + BACKS[kind]).bounding_box().size
-    assert (size.X, size.Y, size.Z) == pytest.approx((80, 125, depth), abs=0.01)
+def test_each_shell_is_one_printable_solid(kind):
+    for part in (FRONTS[kind], BACKS[kind]):
+        assert len(part.solids()) == 1 and part.is_valid
 
 
-@pytest.mark.parametrize("kind", KINDS)
+def test_outer_size(kind):
+    size = (FRONTS[kind] + BACKS[kind]).bounding_box().size
+    assert (size.X, size.Y, size.Z) == pytest.approx({"24": (80, 116, 17), "20": (70, 108, 17)}[kind], abs=0.01)
+
+
 def test_components_do_not_touch_each_other(kind):
-    parts = components(kind)
-    for (a, pa), (b, pb) in itertools.combinations(parts.items(), 2):
+    for (a, pa), (b, pb) in itertools.combinations(PARTS[kind].items(), 2):
         assert overlap(pa, pb) < 0.01, (a, b)
 
 
-@pytest.mark.parametrize("kind", KINDS)
 def test_components_fit_inside_the_shells(kind):
-    for name, part in components(kind).items():
-        assert overlap(part, FRONT) < 0.01, (name, "przód")
+    assert set(PARTS[kind]) == {*ON_FRONT, *ON_BACK}
+    for name, part in PARTS[kind].items():
+        assert overlap(part, FRONTS[kind]) < 0.01, (name, "przód")
         assert overlap(part, BACKS[kind]) < 0.01, (name, "tył")
 
 
-@pytest.mark.parametrize("kind", KINDS)
 def test_front_and_back_fit_together(kind):
-    assert overlap(FRONT, BACKS[kind]) < 0.01
+    assert overlap(FRONTS[kind], BACKS[kind]) < 0.01
 
 
-@pytest.mark.parametrize("kind", KINDS)
 def test_battery_is_never_squeezed(kind):
-    x0, y0, d0, x1, y1, d1 = p.BATTERY[kind]
-    swollen = board((x0 - 0.9, y0 - 0.9, d0, x1 + 0.9, y1 + 0.9, d1 + p.SWELL - 0.01), 1.9)
-    others = {n: c for n, c in components(kind).items() if n != "ogniwo"}
-    for name, part in {**others, "przód": FRONT, "tył": BACKS[kind]}.items():
+    x0, y0, d0, x1, y1, d1 = LAYOUTS[kind].BATTERY
+    c = p.CLEAR - 0.01
+    assert p.DEPTH - p.FACE - d1 >= 0.3 - 1e-6, "brak miejsca na taśmę pod ogniwem"
+    swollen = board((x0 - c, y0 - c, d0 - p.SWELL, x1 + c, y1 + c, d1), 1.9)
+    others = {n: q for n, q in PARTS[kind].items() if n != "ogniwo"}
+    for name, part in {**others, "przód": FRONTS[kind], "tył": BACKS[kind]}.items():
         assert overlap(swollen, part) < 0.01, name
 
 
-@pytest.mark.parametrize("kind", KINDS)
+def test_battery_does_not_lie_on_the_jacks(kind):
+    v = LAYOUTS[kind]
+    assert v.BATTERY[1] - v.JACK_ZONE[4] > 2
+
+
 def test_plugs_and_card_go_in_from_outside(kind):
-    shell = FRONT + BACKS[kind]
-    y = -p.L / 2
-    probes = {name: Location((x, y, -p.JACK_AXIS), (90, 0, 0)) * Cylinder(2.5, 6) for name, x in p.JACKS.items()}
-    probes["USB-C"] = box((p.USB_X - 4.5, y - 3, p.USB_AXIS - 1.6, p.USB_X + 4.5, y + 3, p.USB_AXIS + 1.6))
-    probes["microSD"] = box((p.SD_X - 5.5, -y - 3, p.SEAM - 0.5, p.SD_X + 5.5, -y + 3, p.SEAM + 0.5))
+    v, shell = LAYOUTS[kind], FRONTS[kind] + BACKS[kind]
+    y = -v.L / 2
+    probes = {name: Location((x, y, -p.JACK_AXIS), (90, 0, 0)) * Cylinder(2.9, 6) for name, x in v.JACKS.items()}
+    probes["USB-C"] = box((v.USB_X - 4.5, y - 3, p.USB_AXIS - 1.6, v.USB_X + 4.5, y + 3, p.USB_AXIS + 1.6))
+    probes["microSD"] = box((v.SD_X - 5.5, -y - 3, p.SEAM - 0.5, v.SD_X + 5.5, -y + 3, p.SEAM + 0.5))
     for name, probe in probes.items():
         assert overlap(probe, shell) < 0.01, name
 
 
-@pytest.mark.parametrize("kind", KINDS)
-@pytest.mark.parametrize("x,y,dx,dy", p.SCREWS)
-def test_screws_line_up_and_have_material(kind, x, y, dx, dy):
-    turn = (90, 0, 0) if dy else (0, 90, 0)
-    hole = Location((x + dx * 0.3, y + dy * 0.3, -p.SCREW_D)) * Cylinder(1.0, 1.5, rotation=turn)
-    assert overlap(hole, FRONT) < 0.01, "śruba nie przechodzi swobodnie przez przód"
-    centre = Vector(x + dx * 2.6, y + dy * 2.6, -p.SCREW_D)
-    sleeve = Location(centre) * Cylinder(1.7, 1.0, rotation=turn)
-    assert overlap(sleeve, BACKS[kind]) > 4, "wokół śruby w tyle jest za mało materiału"
+def test_plugs_do_not_collide_with_each_other(kind):
+    xs = sorted([*LAYOUTS[kind].JACKS.values(), LAYOUTS[kind].USB_X])
+    assert min(b - a for a, b in zip(xs, xs[1:])) >= 14  # wtyk słuchawek do 12 mm, wtyk USB-C do 13 mm
 
 
-def test_screen_and_wheel_are_visible():
-    x0, y0, x1, y1 = p.LCD_ACTIVE
-    assert overlap(box((x0, y0, -1, x1, y1, p.FACE + 0.1)), FRONT) < 0.01
-    assert overlap(Location((*p.WHEEL, 0)) * Cylinder(p.WHEEL_D / 2 + 0.3, 4), FRONT) < 0.01
+def test_screws_line_up_and_have_material(kind):
+    for x, y, dx, dy in LAYOUTS[kind].SCREWS:
+        turn = (90, 0, 0) if dy else (0, 90, 0)
+        hole = Location((x + dx * 0.3, y + dy * 0.3, -p.SCREW_D)) * Cylinder(1.0, 1.5, rotation=turn)
+        assert overlap(hole, FRONTS[kind]) < 0.01, "śruba nie przechodzi swobodnie przez przód"
+        sleeve = Location(Vector(x + dx * 2.6, y + dy * 2.6, -p.SCREW_D)) * Cylinder(1.7, 1.0, rotation=turn)
+        assert overlap(sleeve, BACKS[kind]) > 4, "wokół śruby w tyle jest za mało materiału"
 
 
-@pytest.mark.parametrize("holes,depth", [(p.LCD_HOLES, p.LCD_PCB_D), (p.WHEEL_HOLES, p.WHEEL_PCB[2]),
-                                         (p.PI_HOLES, p.PI_PCB_D), (p.CHARGER_HOLES, p.CHARGER[2])])
-def test_every_board_has_posts_to_screw_into(holes, depth):
-    assert len(holes) == 4
-    for x, y in holes:
-        ring = Location((x, y, -depth + 0.5)) * (Cylinder(2.0, 0.9) - Cylinder(1.0, 0.9))
-        assert overlap(ring, FRONT) == pytest.approx(ring.volume, rel=0.02), (x, y)
-        above = Location((x, y, -depth - 0.5)) * Cylinder(2.0, 0.9)
-        assert overlap(above, FRONT) < 0.01, "słupek jest za wysoki"
+def test_screen_and_wheel_are_visible(kind):
+    v = LAYOUTS[kind]
+    x0, y0, x1, y1 = v.LCD_ACTIVE
+    assert x0 == -x1, "obraz nie jest na środku"
+    assert overlap(box((x0, y0, -1, x1, y1, p.FACE + 0.1)), FRONTS[kind]) < 0.01
+    assert overlap(Location((*v.WHEEL, 0)) * Cylinder(p.WHEEL_D / 2 + 0.3, 4), FRONTS[kind]) < 0.01
 
 
-@pytest.mark.parametrize("kind", KINDS)
+def test_front_boards_have_posts_to_screw_into(kind):
+    v = LAYOUTS[kind]
+    for holes, depth in ((v.LCD_HOLES, p.LCD_PCB_D), (v.WHEEL_HOLES, v.WHEEL_PCB[2])):
+        assert len(holes) == 4
+        for x, y in holes:
+            ring = Location((x, y, -depth + 0.5)) * (Cylinder(2.0, 0.9) - Cylinder(1.0, 0.9))
+            assert overlap(ring, FRONTS[kind]) == pytest.approx(ring.volume, rel=0.02), (x, y)
+            assert overlap(Location((x, y, -depth - 0.5)) * Cylinder(2.0, 0.9), FRONTS[kind]) < 0.01, "słupek za wysoki"
+
+
+def test_back_boards_are_held(kind):
+    v = LAYOUTS[kind]
+    for x, y in v.PI_HOLES:
+        ring = Location((x, y, -p.PI_PCB_D - 0.5)) * (Cylinder(2.0, 0.9) - Cylinder(1.0, 0.9))
+        assert overlap(ring, BACKS[kind]) == pytest.approx(ring.volume, rel=0.02), (x, y)
+        assert overlap(Location((x, y, -p.DEPTH + 0.35)) * Cylinder(1.0, 0.68), BACKS[kind]) > 2, "otwór przebija plecy"
+    for x, y in v.CHARGER_HOLES:
+        pin = Location((x, y, -p.CHARGER_D[1] + 0.8)) * Cylinder(1.0, 1.5)
+        assert overlap(pin, BACKS[kind]) == pytest.approx(pin.volume, rel=0.02), "brak kołka w otworze ładowarki"
+
+
 def test_nothing_sticks_out_except_the_wheel_and_the_card(kind):
-    hull = slab(p.W / 2, p.L / 2, p.R, 0, p.DEPTH[kind])
-    for name, part in components(kind).items():
+    v = LAYOUTS[kind]
+    hull = slab(v.W / 2, v.L / 2, p.R, 0, p.DEPTH)
+    for name, part in PARTS[kind].items():
         outside = part.volume - overlap(part, hull)
         if name == "kółko":
             assert 0 < outside < 3.15 * (p.WHEEL_D / 2) ** 2 * p.WHEEL_PROUD
@@ -109,18 +132,27 @@ def test_nothing_sticks_out_except_the_wheel_and_the_card(kind):
             assert outside < 0.01, name
 
 
-@pytest.mark.parametrize("shift", [1, 3, 6, 10, 15])
-def test_boards_slide_into_the_front_from_behind(shift):
-    for name, part in components("thin").items():
-        if name != "ogniwo":
-            assert overlap(Location((0, 0, -shift)) * part, FRONT) < 0.01, name
+def test_front_can_be_assembled(kind):
+    parts, shell = PARTS[kind], FRONTS[kind]
+    # Najpierw DAC: wchodzi od tyłu przesunięty o 1,6 mm w górę i zsuwa się gniazdami w otwory.
+    for dy, dd in [(1.6, s) for s in SHIFTS] + [(1.6, 0), (0.8, 0)]:
+        assert overlap(move(parts["DAC"], dy, dd), shell) < 0.01, ("DAC", dy, dd)
+    for name in ("kółko", "ekran"):
+        for dd in SHIFTS:
+            moved = move(parts[name], 0, dd)
+            assert overlap(moved, shell) < 0.01, (name, dd)
+            assert overlap(moved, parts["DAC"]) < 0.01, (name, "DAC", dd)
 
 
-@pytest.mark.parametrize("kind", KINDS)
-@pytest.mark.parametrize("shift", [1, 3, 6, 10, 15])
-def test_back_with_battery_closes_over_mounted_electronics(kind, shift):
-    parts = components(kind)
-    battery = parts.pop("ogniwo")
-    for moving in (Location((0, 0, -shift)) * BACKS[kind], Location((0, 0, -shift)) * battery):
-        for name, part in {**parts, "przód": FRONT}.items():
-            assert overlap(moving, part) < 0.01, name
+def test_back_can_be_assembled(kind):
+    for name in ON_BACK:
+        for s in SHIFTS:
+            assert overlap(move(PARTS[kind][name], 0, -s), BACKS[kind]) < 0.01, (name, s)
+
+
+@pytest.mark.parametrize("shift", SHIFTS)
+def test_halves_close_with_everything_mounted(kind, shift):
+    fixed = {"przód": FRONTS[kind], **{n: PARTS[kind][n] for n in ON_FRONT}}
+    moving = {"tył": BACKS[kind], **{n: PARTS[kind][n] for n in ON_BACK}}
+    for (a, pa), (b, pb) in itertools.product(moving.items(), fixed.items()):
+        assert overlap(move(pa, 0, shift), pb) < 0.01, (a, b)

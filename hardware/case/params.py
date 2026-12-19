@@ -1,40 +1,73 @@
-"""Wymiary w milimetrach. Środek obudowy to (0, 0), x w prawo, y w górę, głębokość d od lica w głąb."""
-# --- obudowa ---
-W, L, R = 80.0, 125.0, 6.0
-WALL, FACE = 2.0, 1.5  # boki; lico i plecy
-SEAM = 10.8            # tu kończy się przód: w osi gniazd, żeby dało się włożyć płytki
-LAP = 4.0              # zakładka tyłu w przodzie
-FIT = 0.15             # luz na stronę między drukowanymi częściami
-DEPTH = {"thin": 17.0, "deep": 24.0}
-IW, IL = W / 2 - WALL, L / 2 - WALL  # połowy wnętrza
+"""Wymiary w milimetrach. Środek obudowy to (0, 0), x w prawo, y w górę, głębokość d od lica w głąb.
 
-# --- części: (x0, y0, d0, x1, y1, d1) ---
-# Potwierdzone przez producentów: obrysy płytek, obraz, otwory Pi, kółka i ładowarki.
-# SZACUNEK do zmierzenia: grubość ekranu, wysokość Pi, DAC-a bez listew i ładowarki bez zacisku.
-LCD = (-37.4, 10.2, 1.7, 33.1, 53.5, 7.5)
-LCD_PCB_D = 4.7  # szacunek: lico panelu 1,7 + panel ok. 3 mm
-LCD_HOLES = [(x, y) for x in (-34.9, 30.6) for y in (12.7, 51.0)]
-LCD_ACTIVE = (-24.48, 14.0, 24.48, 50.72)  # obraz na środku obudowy, płytka przez to przesunięta w lewo
-WHEEL = (0.0, -25.0)
-WHEEL_D, WHEEL_PROUD, WHEEL_H = 34.4, 1.0, 6.0
-WHEEL_HOLES = [(x, y) for x in (-15.24, 15.24) for y in (-41.51, -11.03)]
-WHEEL_PCB = (-17.78, -45.32, 5.0, 17.78, -7.22, 7.6)  # z nóżkami przyciętymi do 1 mm
-PI = (6.5, -4.9, 8.0, 36.5, 60.1, 13.0)
-PI_PCB_D = 11.6  # elementy Pi patrzą na ekran, płytka leży z tyłu
-PI_HOLES = [(x, y) for x in (10.0, 33.0) for y in (-1.4, 56.6)]
-DAC = (-36.9, -57.9, 8.0, 16.1, -33.3, 14.6)
-JACKS = {"słuchawki": -27.9, "wyjście liniowe": -4.7}
-JACK_D, JACK_OUT, JACK_AXIS = 6.0, 4.0, 10.8
-CHARGER = (17.5, -60.2, 8.0, 36.6, -31.0, 15.0)
-CHARGER_HOLES = [(x, y) for x in (20.0, 34.1) for y in (-57.66, -33.54)]
-USB_X, USB_AXIS = 27.05, 10.8
-SD_X = 23.4
-BATTERY = {
-    "thin": (-37.0, -32.3, 8.2, 5.0, 57.7, 14.7),   # Akyga 2600 mAh, 90 × 42 × 6,5
-    "deep": (-25.0, -22.5, 13.6, 25.0, 57.5, 21.6),  # Akyga 4000 mAh, 80 × 50 × 8
-}
-SWELL = 0.8  # miejsce na puchnięcie ogniwa
+Bryła części to (x0, y0, d0, x1, y1, d1). Dwie wersje różnią się tylko ekranem, ogniwem i obrysem.
+"""
+from types import SimpleNamespace
 
-# --- śruby M2 w bokach: (x, y) na ścianie i kierunek do środka ---
+WALL, FACE, R = 2.0, 1.5, 6.0  # boki; lico i plecy; promień rogów
+DEPTH = 17.0
+SEAM = 10.8   # tu kończy się przód
+LAP = 4.0     # zakładka tyłu w przodzie
+FIT = 0.15    # luz na stronę między drukowanymi częściami
+SWELL = 0.8   # miejsce na puchnięcie ogniwa, od strony kółka
+TAPE = 0.3    # taśma między ogniwem a plecami
+CLEAR = 0.9   # luz wokół ogniwa
 SCREW_D = 8.8
-SCREWS = [(-16.3, -L / 2, 0, 1), (8.0, -L / 2, 0, 1), (-16.3, L / 2, 0, -1), (W / 2, -18.0, -1, 0)]
+
+# Potwierdzone przez producentów: obrysy płytek, obraz, otwory ekranów, Pi, kółka i ładowarki, rozmiary ogniw.
+# SZACUNEK do zmierzenia: wysokości ekranów, Pi, DAC-a bez listew i ładowarki bez zacisku; położenie gniazd DAC-a.
+LCD_D, LCD_PCB_D = (1.7, 7.5), 4.7
+WHEEL_D, WHEEL_PROUD, WHEEL_H = 34.4, 1.0, 6.0
+PI_D, PI_PCB_D = (8.0, 13.0), 13.0     # elementy Pi patrzą na ekran, płytka leży z tyłu
+DAC_D, DAC_LOW, DAC_JACKS = 1.7, 5.0, 8.3  # płytka leży na licu; niskie elementy i wysokie gniazda patrzą w tył
+JACK_D, JACK_OUT, JACK_AXIS = 6.0, 4.0, 5.8
+CHARGER_D = (7.8, 14.8)                # płytka z tyłu
+USB_AXIS = 12.0
+
+VERSIONS = {
+    "24": dict(name="2,4″", W=80.0, L=116.0, lcd=(70.5, 43.3), image=(48.96, 36.72), image_at=(2.15, 0.51),
+               cell=(42.0, 90.0, 6.5), mah=2600, hours="3,5–5 h"),
+    "20": dict(name="2″", W=70.0, L=108.0, lcd=(58.0, 35.0), image=(40.8, 30.6), image_at=(2.0, 0.0),
+               cell=(33.0, 81.5, 6.1), mah=2100, hours="3–4 h"),
+}
+
+
+def layout(kind: str) -> SimpleNamespace:
+    """Położenie wszystkich części w danej wersji."""
+    v = SimpleNamespace(kind=kind, **VERSIONS[kind])
+    iw, il = v.IW, v.IL = v.W / 2 - WALL, v.L / 2 - WALL  # połowy wnętrza
+
+    # Przód, od góry: ekran, kółko, DAC. Płytka ekranu jest przesunięta, żeby obraz wypadł na środku.
+    (w, h), (iw2, ih), (dx, dy) = v.lcd, v.image, v.image_at
+    top = il - 2.2
+    v.LCD = (-dx - w / 2, top - h, LCD_D[0], -dx + w / 2, top, LCD_D[1])
+    v.LCD_HOLES = [(x, y) for x in (v.LCD[0] + 2.5, v.LCD[3] - 2.5) for y in (v.LCD[1] + 2.5, v.LCD[4] - 2.5)]
+    cy = top - h / 2 + dy
+    v.LCD_ACTIVE = (-iw2 / 2, cy - ih / 2, iw2 / 2, cy + ih / 2)
+    wy = top - h - 0.6 - 17.78
+    v.WHEEL = (0.0, wy)
+    v.WHEEL_PCB = (-17.78, wy - 20.32, 5.0, 17.78, wy + 17.78, 7.6)  # z nóżkami przyciętymi do 1 mm
+    v.WHEEL_HOLES = [(x, wy - 1.27 + y) for x in (-15.24, 15.24) for y in (-15.24, 15.24)]
+    right, low = iw - 1.1, -il + 2.6
+    v.DAC = (right - 53, low, DAC_D, right, low + 24.6, DAC_LOW)
+    v.JACKS = {"słuchawki": right - 9.0, "wyjście liniowe": right - 32.2}
+    v.JACK_ZONE = (v.JACKS["wyjście liniowe"] - 4, low, DAC_LOW - 0.1, v.JACKS["słuchawki"] + 4, low + 12, DAC_JACKS)
+
+    # Tył: po lewej Pi z kartą do góry, pod nim ładowarka z USB-C w dół, po prawej ogniwo.
+    px, py = -iw + 1.2, il - 0.4 - 65
+    v.PI = (px, py, PI_D[0], px + 30, py + 65, PI_D[1])
+    v.PI_HOLES = [(px + x, py + y) for x in (3.5, 26.5) for y in (3.5, 61.5)]
+    v.SD_X = px + 16.9
+    qx, qy = -iw + 0.7, -il + 0.5  # mniej nie można: róg płytki wchodzi w zaokrąglenie
+    v.CHARGER = (qx, qy, CHARGER_D[0], qx + 19.1, qy + 29.2, CHARGER_D[1])
+    v.CHARGER_HOLES = [(qx + x, qy + y) for x in (2.5, 16.6) for y in (2.54, 26.66)]
+    v.USB_X = qx + 9.55
+    cw, ch, ct = v.cell
+    rear = DEPTH - FACE - TAPE
+    v.BATTERY = (iw - CLEAR - cw, il - 2.8 - ch, rear - ct, iw - CLEAR, il - 2.8, rear)
+
+    # Śruby M2 w bokach: (x, y) na ścianie i kierunek do środka.
+    v.SCREWS = [((v.JACKS["słuchawki"] + v.JACKS["wyjście liniowe"]) / 2, -v.L / 2, 0, 1),
+                (v.JACKS["wyjście liniowe"] - 9.4, -v.L / 2, 0, 1),
+                (iw - 12, v.L / 2, 0, -1), (-v.W / 2, (py + v.CHARGER[4]) / 2, 1, 0)]
+    return v

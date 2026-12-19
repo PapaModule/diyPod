@@ -1,28 +1,30 @@
 # Obudowa
 
-Wstępny model: wspólny przód i dwa tyły. **Nie drukuj go jeszcze na gotowo.** Obrysy płytek, obraz i otwory pochodzą z rysunków producentów, ale grubość ekranu, Pi, ładowarki i DAC-a to szacunki.
+Wstępne modele dwóch wersji: z ekranem 2,4″ i 2″. Każda ma własny przód i tył. **Nie drukuj ich jeszcze na gotowo.** Obrysy płytek, obraz i otwory pochodzą z rysunków producentów, ale grubość ekranu, Pi, ładowarki i DAC-a to szacunki.
 
 ![Rzuty i rozmieszczenie części](../../dashboard/uklad.svg)
 
-| | Cienka | Grubsza |
+| | 2,4″ | 2″ |
 |---|---|---|
-| Wymiary | 80 × 125 × 17 mm | 80 × 125 × 24 mm |
-| Ogniwo | 2600 mAh, 90 × 42 × 6,5 mm | 4000 mAh, 80 × 50 × 8 mm |
+| Wymiary | 80 × 116 × 17 mm | 70 × 108 × 17 mm |
+| Ogniwo | 2600 mAh, 90 × 42 × 6,5 mm | 2100 mAh, 81,5 × 33 × 6,1 mm |
+| Pliki | `24-przod`, `24-tyl` | `20-przod`, `20-tyl` |
 
 Kółko wystaje jeszcze o 1 mm.
 
 ## Jak to się składa
 
-- Ekran, kółko, Pi i ładowarka przykręcają się do słupków w przodzie. DAC trzymają gniazda w ścianie i taśma.
-- Ogniwo jest przyklejone do tyłu, z luzem 0,8 mm na puchnięcie.
-- Szew biegnie przez środek gniazd, więc płytki wkłada się bez wyginania.
-- Tył wchodzi rantem w przód na całym obwodzie i trzymają go cztery śruby M2: dwie od dołu, jedna od góry, jedna z prawej.
+1. Przód: najpierw DAC, płasko na licu na taśmie. Włóż go 1,6 mm wyżej i zsuń gniazdami w otwory.
+2. Przód: kółko i ekran przykręć do słupków.
+3. Tył: Pi przykręć do słupków wkrętami M2 × 4. Ładowarkę nasuń na cztery kołki i podklej taśmą; końce kołków można stopić lutownicą.
+4. Tył: przyklej ogniwo taśmą 0,3 mm. Od strony kółka ma co najmniej 1,1 mm na puchnięcie i folię, leży powyżej wysokich gniazd DAC-a.
+5. Połącz przewody i złóż połówki. Tył wchodzi rantem w przód i trzymają go cztery śruby M2: dwie od dołu, jedna od góry, jedna z lewej.
 
-Cienka wersja wymaga wylutowania listew z DAC-a, złącza z tyłu ekranu i zacisku śrubowego z ładowarki oraz skrócenia pinów Pi i kółka.
+Trzeba wylutować listwy z DAC-a, złącze z tyłu ekranu i zacisk śrubowy z ładowarki oraz skrócić piny Pi i kółka. Między DAC-em, kółkiem i ogniwem daj cienką folię izolacyjną.
 
 ## Zmierz przed drukiem
 
-Wpisz do `params.py`: wysokości `LCD`, `PI`, `DAC`, `CHARGER`, położenie obrazu (`LCD_ACTIVE`), oś i wysunięcie gniazd, położenie karty, prawdziwe ogniwo (bez ściskania). Potem uruchom testy: wykryją kolizje.
+Wpisz do `params.py`: wysokości `LCD_D`, `PI_D`, `DAC_LOW`, `DAC_JACKS`, `CHARGER_D`, położenie obrazu (`image_at`), oś, rozstaw i wysunięcie gniazd, średnicę i rozstaw otworów w płytkach, położenie karty, prawdziwe ogniwo (bez ściskania). Potem uruchom testy: wykryją kolizje.
 
 ## Polecenia
 

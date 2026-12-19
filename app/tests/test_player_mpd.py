@@ -101,11 +101,10 @@ def test_now_without_volume_or_duration():
     assert (p.now().volume, p.now().duration, p.now().elapsed) == (0, 0.0, 0.0)
 
 
-@pytest.mark.parametrize("volume,delta,expected", [("99", 2, 100), ("1", -2, 0), ("30", 2, 32)])
-def test_volume_clamped_0_100(volume, delta, expected):
-    c, p = player(status={"state": "play", "volume": volume})
-    p.change_volume(delta)
-    assert c.sent[-1] == ("setvol", expected)
+def test_set_volume():
+    c, p = player()
+    p.set_volume(32)
+    assert c.sent[-1] == ("setvol", 32)
 
 
 @pytest.mark.parametrize("state,expected", [("play", ("pause", 1)), ("pause", ("pause", 0)), ("stop", ("play",))])

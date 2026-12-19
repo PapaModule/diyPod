@@ -1,10 +1,11 @@
+from diypod.__main__ import NoSystem
 from diypod.fake import DEMO, FakePlayer, FakeSystem
 from diypod.menu import BtDevice, Event, ListView, Menu, MessageView, NowView, SystemFailed, Track, initial, sort_key
 
 
-def make(tracks=DEMO, clock=None):
+def make(tracks=DEMO, clock=None, **settings):
     p, s = FakePlayer(tracks), FakeSystem()
-    return p, s, Menu(p, s, clock=clock or (lambda: 0.0))
+    return p, s, Menu(p, s, clock=clock or (lambda: 0.0), **settings)
 
 
 def go(m, label):
@@ -16,7 +17,7 @@ def go(m, label):
 
 def test_main_menu_rows():
     _, _, m = make()
-    assert m.view().rows == ("Artyści", "Albumy", "Utwory", "Losuj utwory", "Teraz odtwarzane", "Bluetooth", "Importuj", "Wyłącz")
+    assert m.view().rows == ("Artyści", "Albumy", "Utwory", "Losuj utwory", "Teraz odtwarzane", "Wyjście audio", "Importuj", "Wyłącz")
 
 
 def test_wheel_stops_at_both_ends():
@@ -67,9 +68,9 @@ def test_wheel_changes_volume_when_playing():
     for _ in range(4):
         m.handle(Event.SELECT)
     m.handle(Event.CW)
-    assert p.calls[-1] == ("change_volume", 2)
+    assert p.calls[-1] == ("set_volume", 32)
     m.handle(Event.CCW)
-    assert p.calls[-1] == ("change_volume", -2)
+    assert p.calls[-1] == ("set_volume", 30)
 
 
 def test_transport_keys_work_from_any_list():
@@ -124,24 +125,25 @@ def test_poweroff_works_when_player_is_down():
 
 
 def connect_headphones(m):
-    go(m, "Bluetooth")
-    m.handle(Event.CW)
-    m.handle(Event.SELECT)
+    go(m, "Wyjście audio")
+    go(m, next(r for r in m.view().rows if "AirPods" in r))
 
 
 def test_bluetooth_connect_switches_output():
     p, s, m = make()
     connect_headphones(m)
     assert s.calls[-1] == ("bt_connect", s.devices[0].mac)
-    assert p.calls[-1] == ("set_output", "Bluetooth")
+    assert p.calls[-2:] == [("set_volume", 30), ("set_output", "Bluetooth")]
 
 
 def test_cable_can_be_chosen_again():
     p, _, m = make()
     connect_headphones(m)
     m.handle(Event.CCW)
+    m.handle(Event.CCW)
     m.handle(Event.SELECT)
-    assert p.calls[-1] == ("set_output", "DAC")
+    assert ("set_output", "DAC") in p.calls[-2:]
+    assert m.view().rows[0] == "✓ Słuchawki"
 
 
 def test_failed_bluetooth_connection_keeps_dac():
@@ -159,7 +161,7 @@ def test_bluetooth_lost_pauses_and_returns_to_dac():
     d = s.devices[0]
     s.devices = [BtDevice(d.mac, d.name, False)]
     m.tick()
-    assert p.calls[-2:] == [("pause",), ("set_output", "DAC")]
+    assert p.calls[-3:] == [("pause",), ("set_volume", 30), ("set_output", "DAC")]
     n = len(p.calls)
     m.tick()
     assert len(p.calls) == n
@@ -169,7 +171,135 @@ def test_first_tick_selects_dac_once():
     p, _, m = make()
     m.tick()
     m.tick()
-    assert p.calls == [("set_output", "DAC")]
+    assert p.calls == [("set_volume", 30), ("set_output", "DAC")]
+
+
+def choose(m, label):
+    """Z dowolnego miejsca wybierz wyjście dźwięku."""
+    while len(m._stack) > 1:
+        m.handle(Event.BACK)
+    for _ in range(20):
+        m.handle(Event.CCW)
+    go(m, "Wyjście audio")
+    go(m, next(r for r in m.view().rows if label in r))
+
+
+def play_from_top(m):
+    while len(m._stack) > 1:
+        m.handle(Event.BACK)
+    for _ in range(20):
+        m.handle(Event.CCW)
+    for _ in range(4):
+        m.handle(Event.SELECT)
+
+
+def test_each_output_remembers_its_own_level():
+    p, _, m = make()
+    m.tick()
+    play_from_top(m)
+    m.handle(Event.CW)
+    choose(m, "Wyjście liniowe")
+    assert p.volume == 100
+    play_from_top(m)
+    for _ in range(5):
+        m.handle(Event.CCW)
+    choose(m, "Słuchawki")
+    assert p.volume == 32
+    choose(m, "Wyjście liniowe")
+    assert p.volume == 90
+
+
+def test_level_stays_within_0_100():
+    p, _, m = make(levels={"Słuchawki": 99})
+    play_from_top(m)
+    m.handle(Event.CW)
+    assert p.volume == 100
+    for _ in range(60):
+        m.handle(Event.CCW)
+    assert p.volume == 0
+
+
+def test_turns_without_player_do_not_pile_up():
+    """Po powrocie odtwarzacza głośność nie może skoczyć o wszystkie ząbki naraz."""
+    p, _, m = make()
+    m.tick()
+    play_from_top(m)
+    p.down = True
+    m.handle(Event.CW)
+    p.down = False
+    m.tick()
+    m.handle(Event.CW)
+    assert p.volume == 32
+
+
+def test_line_out_pauses_before_it_gets_loud():
+    """Oba gniazda grają naraz, więc głośny poziom liniowy nie może zaskoczyć kogoś w słuchawkach."""
+    p, _, m = make()
+    m.tick()
+    play_from_top(m)
+    choose(m, "Wyjście liniowe")
+    assert not p.playing
+    assert p.calls.index(("pause",)) < p.calls.index(("set_volume", 100))
+
+
+def test_level_drops_before_switching_and_rises_after():
+    p, _, m = make(levels={"Słuchawki": 20, "Bluetooth": 60})
+    m.tick()
+    choose(m, "AirPods")
+    assert p.calls[-2:] == [("set_output", "Bluetooth"), ("set_volume", 60)]
+    choose(m, "Słuchawki")
+    assert p.calls[-2:] == [("set_volume", 20), ("set_output", "DAC")]
+
+
+def test_device_always_starts_on_headphone_level():
+    p, _, m = make(levels={"Słuchawki": 24, "Wyjście liniowe": 100})
+    p.volume = 100  # MPD pamięta głośność sprzed wyłączenia
+    m.tick()
+    assert p.volume == 24
+    go(m, "Wyjście audio")
+    assert m.view().rows[0] == "✓ Słuchawki"
+
+
+def test_levels_are_saved_on_switch_sleep_and_poweroff():
+    t, saved = [0.0], []
+    p, _, m = make(clock=lambda: t[0], save=saved.append)
+    m.tick()
+    play_from_top(m)
+    m.handle(Event.CW)
+    assert saved == []  # nie przy każdym ząbku, bo to zapis na kartę
+    t[0] = 16.0
+    m.tick()
+    m.tick()
+    assert [s["Słuchawki"] for s in saved] == [32]
+    m.handle(Event.CW)  # tylko budzi
+    choose(m, "Wyjście liniowe")
+    assert saved[-1]["Wyjście liniowe"] == 100
+    play_from_top(m)
+    m.handle(Event.CCW)
+    while len(m._stack) > 1:
+        m.handle(Event.BACK)
+    go(m, "Wyłącz")
+    assert saved[-1]["Wyjście liniowe"] == 98
+
+
+def test_failed_switch_goes_back_to_headphones():
+    p, _, m = make()
+    m.tick()
+    go(m, "Wyjście audio")
+    m.handle(Event.CW)
+    p.down = True
+    m.handle(Event.SELECT)
+    p.down = False
+    m.tick()
+    assert p.volume == 30
+    assert m.view().rows[0] == "✓ Słuchawki"
+
+
+def test_cable_outputs_work_without_bluetooth():
+    _, s, m = make()
+    s.bt_devices = NoSystem().bt_devices
+    go(m, "Wyjście audio")
+    assert m.view().rows == ("✓ Słuchawki", "Wyjście liniowe")
 
 
 def test_import_locks_menu_until_back():

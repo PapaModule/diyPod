@@ -102,9 +102,9 @@ class FakePlayer:
         self.index = min(max(self.index + step, 0), max(len(self.queue) - 1, 0))
         self.elapsed = 0.0
 
-    def change_volume(self, delta: int) -> None:
-        self._record("change_volume", delta)
-        self.volume = min(max(self.volume + delta, 0), 100)
+    def set_volume(self, level: int) -> None:
+        self._record("set_volume", level)
+        self.volume = level
 
     def now(self) -> Now | None:
         self._check()

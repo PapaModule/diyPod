@@ -143,9 +143,9 @@ class MpdPlayer:
         with self._mpd() as c:
             self._try(getattr(c, command))
 
-    def change_volume(self, delta: int) -> None:
+    def set_volume(self, level: int) -> None:
         with self._mpd() as c:
-            c.setvol(min(max(int(c.status().get("volume", 0)) + delta, 0), 100))
+            c.setvol(level)
 
     def now(self) -> Now | None:
         with self._mpd() as c:

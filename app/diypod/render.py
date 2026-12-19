@@ -128,7 +128,7 @@ def _time(seconds: float) -> str:
 
 def _now(img, draw, view: NowView) -> None:
     now = view.now
-    _title(draw, "Teraz odtwarzane", now.playing, right="Bluetooth" if view.output == "Bluetooth" else "Kabel")
+    _title(draw, "Teraz odtwarzane", now.playing, right=view.output)
     top = TITLE + 14
     _cover(img, draw, (MARGIN, top, MARGIN + COVER, top + COVER), view.cover)
     left, y = MARGIN + COVER + 12, top + 12

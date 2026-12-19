@@ -8,6 +8,8 @@ from typing import Callable, Protocol
 
 SLEEP_AFTER = 15.0
 VOLUME_STEP = 2
+HEADPHONES, LINE, BLUETOOTH = "Słuchawki", "Wyjście liniowe", "Bluetooth"
+LEVELS = {HEADPHONES: 30, LINE: 100, BLUETOOTH: 30}  # poziomy startowe, potem każde wyjście pamięta swój
 IDLE = 0.4  # okładki wczytują się dopiero, gdy kółko stoi, żeby lista się nie zacinała
 HOLD = 0.5  # tyle trzeba przytrzymać „wstecz”, żeby wrócić do menu głównego
 # Skakanie po literach: wartości do sprawdzenia na prawdziwym kółku.
@@ -89,7 +91,7 @@ class Player(Protocol):
     def pause(self) -> None: ...
     def next(self) -> None: ...
     def prev(self) -> None: ...
-    def change_volume(self, delta: int) -> None: ...
+    def set_volume(self, level: int) -> None: ...
     def now(self) -> Now | None: ...
     def cover(self, track: Track) -> bytes | None: ...
     def set_output(self, name: str) -> None: ...
@@ -163,14 +165,17 @@ class _Off(_Message):
 
 
 class Menu:
-    def __init__(self, player: Player, system: System, clock: Callable[[], float] = time.monotonic):
+    def __init__(self, player: Player, system: System, clock: Callable[[], float] = time.monotonic,
+                 levels: dict[str, int] | None = None, save: Callable[[dict[str, int]], None] = lambda levels: None):
         self._player = player
         self._system = system
         self._clock = clock
         self._last_event = clock()
         self.awake = True
         self._now: Now | None = None
-        self._output: str | None = None  # None: jeszcze nieustawione, MPD pamięta stan sprzed restartu
+        self._output: str | None = None  # None: nieustawione (start, nieudana zmiana), tick wróci na słuchawki
+        self._levels = LEVELS | (levels or {})
+        self._save = save
         self._bt_mac: str | None = None
         self._cover: bytes | None = None
         self._cover_track: Track | None = None
@@ -186,7 +191,7 @@ class Menu:
             ("Utwory", self._all_tracks),
             ("Losuj utwory", self._shuffle),
             ("Teraz odtwarzane", self._show_now),
-            ("Bluetooth", self._bluetooth),
+            ("Wyjście audio", self._outputs),
             ("Importuj", self._import),
             ("Wyłącz", self._poweroff),
         ], arrow=True, split=True)]
@@ -221,12 +226,13 @@ class Menu:
             self._letters = False
         if isinstance(self._top, _Import):
             return
-        if self._clock() - self._last_event >= SLEEP_AFTER:
+        if self.awake and self._clock() - self._last_event >= SLEEP_AFTER:
             self.awake = False
+            self._save(dict(self._levels))
         try:
             self._now = self._player.now()
             if self._output is None:
-                self._set_output("DAC")
+                self._set_output(HEADPHONES)
             self._check_headphones()
             self._load_cover()
         except PlayerUnavailable:
@@ -241,7 +247,7 @@ class Menu:
         if isinstance(top, _Message):
             return MessageView(top.text)
         if isinstance(top, _Now):
-            return NowView(self._now, self._output or "DAC", self._current_cover()) if self._now else MessageView("Nic nie gra")
+            return NowView(self._now, self._output or HEADPHONES, self._current_cover()) if self._now else MessageView("Nic nie gra")
         if not top.rows:
             return MessageView(top.empty)
         return ListView(top.title, top.rows, top.selected, top.arrow, top.split,
@@ -271,7 +277,10 @@ class Menu:
             {Event.NEXT: self._player.next, Event.PREV: self._player.prev, Event.PLAY: self._player.toggle}[event]()
             self._now = self._player.now()
         elif isinstance(top, _Now) and event in (Event.CW, Event.CCW):
-            self._player.change_volume(VOLUME_STEP if event is Event.CW else -VOLUME_STEP)
+            output = self._output or HEADPHONES
+            level = min(max(self._levels[output] + (VOLUME_STEP if event is Event.CW else -VOLUME_STEP), 0), 100)
+            self._player.set_volume(level)
+            self._levels[output] = level
             self._now = self._player.now()
         elif isinstance(top, _List) and top.rows:
             if event is Event.SELECT:
@@ -373,40 +382,51 @@ class Menu:
 
     # --- wyjście dźwięku ---
 
-    def _bluetooth(self, selected: int = 0) -> None:
+    def _outputs(self, selected: int = 0) -> None:
         try:
             devices = self._system.bt_devices()
         except SystemFailed:
-            self._stack.append(_Message("Bluetooth nie działa"))
-            return
+            devices = []  # gniazda mają działać także bez Bluetooth
         mark = lambda on: "✓ " if on else ""
-        items = [(mark(self._bt_mac is None) + "Kabel", self._use_cable)]
+        current = self._output or HEADPHONES
+        items = [(mark(current == name) + name, lambda name=name: self._use_cable(name)) for name in (HEADPHONES, LINE)]
         items += [(mark(d.mac == self._bt_mac) + d.name, lambda d=d: self._use_headphones(d)) for d in devices]
-        screen = _List("Bluetooth", items)
+        screen = _List("Wyjście audio", items)
         screen.selected = min(selected, len(items) - 1)
         self._stack.append(screen)
 
-    def _refresh_bluetooth(self) -> None:
-        self._bluetooth(self._stack.pop().selected)
+    def _refresh_outputs(self) -> None:
+        self._outputs(self._stack.pop().selected)
 
-    def _use_cable(self) -> None:
-        self._set_output("DAC")
-        self._refresh_bluetooth()
+    def _use_cable(self, name: str) -> None:
+        if name == LINE and self._output != LINE:
+            self._player.pause()  # oba gniazda grają naraz: czas na zdjęcie słuchawek, zanim zrobi się głośno
+        self._set_output(name)
+        self._refresh_outputs()
 
     def _use_headphones(self, device: BtDevice) -> None:
         # shortcut: łączenie blokuje ekran na czas próby, przenieść do wątku, jeśli na urządzeniu to przeszkadza
         if not self._system.bt_connect(device.mac):
             self._stack.append(_Message("Nie udało się połączyć"))
             return
-        self._set_output("Bluetooth")
+        self._set_output(BLUETOOTH)
         self._bt_mac = device.mac
-        self._refresh_bluetooth()
+        self._refresh_outputs()
 
     def _set_output(self, name: str) -> None:
-        self._player.set_output(name)
+        """Ciszej przed przełączeniem, głośniej dopiero po nim, żeby stare wyjście nie huknęło."""
+        old, self._output = self._output, None
+        before = self._levels[old] if old else 100
+        steps = [lambda: self._player.set_volume(self._levels[name]),
+                 lambda: self._player.set_output("Bluetooth" if name == BLUETOOTH else "DAC")]
+        for step in steps if self._levels[name] <= before else reversed(steps):
+            step()
         self._output = name
-        if name == "DAC":
+        if name != BLUETOOTH:
             self._bt_mac = None
+        self._now = self._player.now()
+        if old:
+            self._save(dict(self._levels))
 
     def _check_headphones(self) -> None:
         if self._bt_mac is None:
@@ -417,8 +437,7 @@ class Menu:
             return  # chwilowy błąd odczytu to jeszcze nie rozłączenie
         if not connected:
             self._player.pause()  # najpierw pauza, żeby muzyka nie ruszyła sama po kablu
-            self._set_output("DAC")
-            self._now = self._player.now()
+            self._set_output(HEADPHONES)
 
     # --- system ---
 
@@ -447,6 +466,7 @@ class Menu:
             self._player.pause()
         except PlayerUnavailable:
             pass  # bez MPD i tak trzeba móc wyłączyć urządzenie
+        self._save(dict(self._levels))
         try:
             self._system.poweroff()
         except SystemFailed:

@@ -13,7 +13,7 @@ TRACK = Track("a.flac", "Zażółć gęślą jaźń " * 10, "Zespół Żółw", 
 
 
 def now(elapsed=10.0, duration=200.0, volume=30):
-    return NowView(Now(TRACK, elapsed, duration, True, volume, 3, 12), "DAC")
+    return NowView(Now(TRACK, elapsed, duration, True, volume, 3, 12), "Słuchawki")
 
 
 def row_y(line):
@@ -23,7 +23,7 @@ def row_y(line):
 @pytest.mark.parametrize("view", [
     ListView("diyPod", ("Artyści", "Albumy"), 0, arrow=True, split=True),
     ListView("Utwory", tuple(f"Utwór {i}" for i in range(5000)), 4999, playing=True),
-    ListView("Bluetooth", ("✓ Kabel", "AirPods"), 0, playing=False),
+    ListView("Wyjście audio", ("✓ Słuchawki", "Wyjście liniowe", "AirPods"), 0, playing=False),
     now(),
     MessageView("Czekam na odtwarzacz"),
 ])
@@ -110,7 +110,7 @@ def test_cover_is_drawn_in_menu_and_now_playing():
     red = lambda px: px[0] > 150 and px[1] < 80
     menu_shot = render(ListView("X", ("A",), 0, split=True, cover=out.getvalue()))
     assert red(menu_shot.getpixel((HALF + 5, 5))) and red(menu_shot.getpixel((W - 2, H - 2)))
-    assert red(render(NowView(now().now, "DAC", out.getvalue())).getpixel((60, 100)))
+    assert red(render(NowView(now().now, "Wyjście liniowe", out.getvalue())).getpixel((60, 100)))
 
 
 def test_broken_cover_shows_placeholder():

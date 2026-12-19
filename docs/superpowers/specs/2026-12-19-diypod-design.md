@@ -70,7 +70,7 @@ Koszt bez karty i obudowy, z wysyłką: ok. 440 zł w wersji 2,4″, ok. 500 zł
 
 **Ogniwo.** Złącze nie pasuje do ładowarki, więc potrzebna jest przejściówka. Wymiary ogniw w sklepach i kartach bywają różne, więc kieszeń poprawiamy po zmierzeniu kupionego egzemplarza.
 
-**DAC.** Pico Audio Pack ma wzmacniacz słuchawkowy, gniazdo 3,5 mm i nie ma RCA. Jest zrobiony pod Raspberry Pi Pico, więc łączymy go z Pi Zero przewodami (I²S, 5 V na VSYS, masa). Wyciszenie jest aktywne stanem niskim i ma podciąganie na płytce, więc domyślnie zostaje niepodłączone. Sterownik `hifiberry-dac` powinien pasować, bo układ nie wymaga konfiguracji przez I²C; sprawdzamy to na prototypie. **[?]** Głośność reguluje MPD.
+**DAC.** Pico Audio Pack ma wzmacniacz słuchawkowy, dwa gniazda 3,5 mm (słuchawkowe i liniowe) i nie ma RCA. Jest zrobiony pod Raspberry Pi Pico, więc łączymy go z Pi Zero przewodami (I²S, 5 V na VSYS, masa). Wyciszenie jest aktywne stanem niskim i ma podciąganie na płytce, więc domyślnie zostaje niepodłączone. Sterownik `hifiberry-dac` powinien pasować, bo układ nie wymaga konfiguracji przez I²C; sprawdzamy to na prototypie. **[?]** Głośność reguluje MPD.
 
 Plan B, DAC Pro, ma lepszy układ, ale jest dwa razy większy i wymusza grubszą obudowę.
 
@@ -106,9 +106,10 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 
 - Raspberry Pi OS Lite, bez pulpitu.
 - **MPD** odtwarza i indeksuje bibliotekę, grając prosto na DAC przez ALSA. FLAC obsługuje natywnie, ALAC przez FFmpeg. **[?]**
-- **Interfejs** w Pythonie we własnym środowisku: Artyści, Albumy, Utwory, Losuj utwory, Teraz odtwarzane, Bluetooth, Importuj, Wyłącz.
+- **Interfejs** w Pythonie we własnym środowisku: Artyści, Albumy, Utwory, Losuj utwory, Teraz odtwarzane, Wyjście audio, Importuj, Wyłącz.
 - **Wygląd** jak w ostatnich iPodach Classic ([instrukcja Apple](https://cdsassets.apple.com/live/6GJYWVAV/user/ma1195_ipod_classic_160gb_user_guide.pdf), s. 8 i 24): białe tło, szary pasek tytułu, niebieskie zaznaczenie, menu główne podzielone na pół z okładką. Bez animacji okładek, Cover Flow, wyszukiwania i przewijania utworu. **[U]**
-- **Bluetooth** (BlueZ i PipeWire) dochodzi dopiero po działającym torze przewodowym. Wyjście wybiera użytkownik w menu; naraz gra jedno.
+- **Bluetooth** (BlueZ i PipeWire) dochodzi dopiero po działającym torze przewodowym. Wyjście wybiera użytkownik w menu „Wyjście audio”: Słuchawki, Wyjście liniowe albo sparowane urządzenie Bluetooth.
+- **Głośność** jest zapamiętana osobno dla słuchawek, wyjścia liniowego i Bluetooth. Oba gniazda grają jednak zawsze naraz i z tym samym poziomem, bo zasila je jeden DAC. Poziomy startowe to 30, 100 i 30. Przejście na wyjście liniowe zatrzymuje muzykę, żeby głośny poziom nie zaskoczył kogoś w słuchawkach, a po włączeniu urządzenie zawsze zaczyna od słuchawek. **[U]** osobne poziomy, **[P]** reszta.
 - AirPods Pro 2 obsługują SBC i AAC. SBC powinien działać od razu; dostępność AAC zależy od wydania systemu, więc sprawdzamy ją w konkretnym obrazie. Są zgłoszenia braku dźwięku, więc wymaga to testu. Domowy DAC: LDAC lub aptX, jeśli odbiornik je obsługuje. **[?]**
 - Kółko: obrót zmienia pozycję na liście albo głośność, środek wybiera, góra cofa, lewo i prawo zmieniają utwór, dół to play i pauza. **[P]** Szybkie kręcenie na długiej liście skacze po literach, a przytrzymanie góry wraca do menu głównego. **[U]**
 

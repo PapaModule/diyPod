@@ -149,3 +149,12 @@ def test_rejected_command_does_not_crash_the_app():
     _, p = player(command_list_end=mpd.CommandError("[50@1] {add} No such directory"))
     with pytest.raises(PlayerUnavailable):
         p.play([Track("zniknął.flac", "", "", "")], 0)
+
+
+@pytest.mark.parametrize("start,first,position", [(0, "0", 0), (30, "0", 30), (20000, "19900", 100), (49999, "49899", 100)])
+def test_huge_library_queues_only_the_neighbourhood(start, first, position):
+    c, p = player()
+    p.play([Track(str(i), "", "", "") for i in range(50000)], start)
+    added = [cmd[1] for cmd in c.sent if cmd[0] == "add"]
+    assert len(added) <= 1000 and added[0] == first
+    assert ("play", position) in c.sent and added[position] == str(start)

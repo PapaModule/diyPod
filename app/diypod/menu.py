@@ -293,7 +293,7 @@ class Menu:
         try:
             connected = any(d.mac == self._bt_mac and d.connected for d in self._system.bt_devices())
         except SystemFailed:
-            connected = False
+            return  # chwilowy błąd odczytu to jeszcze nie rozłączenie
         if not connected:
             self._player.pause()  # najpierw pauza, żeby muzyka nie ruszyła sama po kablu
             self._set_output("DAC")

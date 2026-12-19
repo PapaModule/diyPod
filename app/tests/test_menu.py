@@ -1,5 +1,5 @@
 from diypod.fake import DEMO, FakePlayer, FakeSystem
-from diypod.menu import BtDevice, Event, ListView, Menu, MessageView, NowView
+from diypod.menu import BtDevice, Event, ListView, Menu, MessageView, NowView, SystemFailed
 
 
 def make(tracks=DEMO, clock=None):
@@ -238,3 +238,20 @@ def test_poweroff_pauses_first():
     assert m.view() == MessageView("Wyłączanie…")
     m.handle(Event.BACK)
     assert m.view() == MessageView("Wyłączanie…")
+
+
+def test_momentary_bluetooth_error_does_not_stop_music():
+    p, s, m = make()
+    m.tick()
+    connect_headphones(m)
+    n = len(p.calls)
+    working = s.bt_devices
+
+    def broken():
+        raise SystemFailed
+    s.bt_devices = broken
+    m.tick()
+    assert len(p.calls) == n
+    s.bt_devices = working
+    m.tick()
+    assert len(p.calls) == n

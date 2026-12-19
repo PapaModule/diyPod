@@ -8,6 +8,7 @@ import mpd
 
 from diypod.menu import Album, Now, PlayerUnavailable, Track
 
+QUEUE_BEFORE, QUEUE_MAX = 100, 1000  # przy „Utworach” z całej karty kolejka nie może objąć wszystkiego
 NO_ARTIST, NO_ALBUM = "Nieznany wykonawca", "Nieznany album"
 
 
@@ -88,12 +89,13 @@ class MpdPlayer:
     # --- odtwarzanie ---
 
     def play(self, tracks: list[Track], start: int) -> None:
+        first = max(0, start - QUEUE_BEFORE)
         with self._mpd() as c:
             c.command_list_ok_begin()
             c.clear()
-            for t in tracks:
+            for t in tracks[first:first + QUEUE_MAX]:
                 c.add(t.uri)
-            c.play(start)
+            c.play(start - first)
             c.command_list_end()
 
     def toggle(self) -> None:

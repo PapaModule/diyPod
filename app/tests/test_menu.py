@@ -290,3 +290,99 @@ def test_now_playing_shows_position_in_queue():
     m.handle(Event.CW)
     m.handle(Event.SELECT)
     assert (m.view().now.position, m.view().now.count) == (2, n)
+
+
+class Clock:
+    """Każdy odczyt z testu przesuwa się ręcznie."""
+
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+
+def with_covers():
+    clock = Clock()
+    p, s, m = make(clock=clock)
+    p.asked = []
+
+    def cover(track):
+        p._check()
+        p.asked.append(track)
+        return track.album.encode()
+    p.cover = cover
+    return p, m, clock
+
+
+def rest(m, clock):
+    """Kółko stoi przez sekundę, potem mija takt pętli."""
+    clock.now += 1
+    m.tick()
+
+
+def play_first(m):
+    for _ in range(4):
+        m.handle(Event.SELECT)
+
+
+def test_cover_appears_only_after_wheel_stops():
+    p, m, clock = with_covers()
+    play_first(m)
+    m.tick()
+    assert p.asked == [] and m.view().cover is None
+    rest(m, clock)
+    assert m.view().cover == m.view().now.track.album.encode()
+    rest(m, clock)
+    assert len(p.asked) == 1
+
+
+def test_main_menu_starts_with_a_random_cover_and_then_shows_what_plays():
+    p, m, clock = with_covers()
+    rest(m, clock)
+    rest(m, clock)
+    assert m.view().cover in {t.album.encode() for t in DEMO} and len(p.asked) == 1
+    play_first(m)
+    rest(m, clock)
+    playing = m.view().now.track.album.encode()
+    for _ in range(4):
+        m.handle(Event.BACK)
+    assert m.view().cover == playing
+
+
+def test_cover_of_another_album_is_never_shown():
+    p, m, clock = with_covers()
+    play_first(m)
+    rest(m, clock)
+    p.queue, p.index = [t for t in DEMO if t.album == "Peron trzeci"], 0
+    m.handle(Event.PLAY)
+    assert m.view().cover is None
+
+
+def test_next_track_of_the_same_album_keeps_the_cover():
+    p, m, clock = with_covers()
+    play_first(m)
+    rest(m, clock)
+    m.handle(Event.NEXT)
+    assert m.view().cover is not None
+
+
+def test_no_covers_are_read_while_the_screen_sleeps():
+    p, m, clock = with_covers()
+    play_first(m)
+    clock.now = 20.0
+    m.tick()
+    assert not m.awake and p.asked == []
+
+
+def test_covers_with_empty_library():
+    clock = Clock()
+    _, _, m = make([], clock=clock)
+    rest(m, clock)
+    assert m.view().cover is None
+
+
+def test_demo_covers_are_pictures_and_one_is_missing():
+    covers = {t.album: FakePlayer().cover(t) for t in DEMO}
+    assert [a for a, c in covers.items() if c is None] == ["Koncert w stodole"]
+    assert len({c for c in covers.values() if c}) == 4

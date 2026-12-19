@@ -1,7 +1,9 @@
 import re
+from io import BytesIO
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from diypod import menu
 from diypod.menu import ListView, MessageView, Now, NowView, Track
@@ -100,3 +102,17 @@ def test_every_interface_character_is_in_the_font():
     missing = bytes(FONT.getmask("\uffff"))
     used = set("".join(re.findall(r'"([^"\n]*)"', Path(menu.__file__).read_text())) + "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ…–♪-:") - set(" ✓")
     assert [c for c in sorted(used) if bytes(FONT.getmask(c)) == missing] == []
+
+
+def test_cover_is_drawn_in_menu_and_now_playing():
+    out = BytesIO()
+    Image.new("RGB", (240, 240), (200, 30, 30)).save(out, "JPEG")
+    red = lambda px: px[0] > 150 and px[1] < 80
+    menu_shot = render(ListView("X", ("A",), 0, split=True, cover=out.getvalue()))
+    assert red(menu_shot.getpixel((HALF + 5, 5))) and red(menu_shot.getpixel((W - 2, H - 2)))
+    assert red(render(NowView(now().now, "DAC", out.getvalue())).getpixel((60, 100)))
+
+
+def test_broken_cover_shows_placeholder():
+    plain, broken = (render(ListView("X", ("A",), 0, split=True, cover=c)) for c in (None, b"zepsute"))
+    assert plain.tobytes() == broken.tobytes()

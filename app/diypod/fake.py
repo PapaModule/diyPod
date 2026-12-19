@@ -1,4 +1,8 @@
 """Przykładowy odtwarzacz i system: do testów i symulatora na Macu."""
+from io import BytesIO
+
+from PIL import Image, ImageDraw
+
 from diypod.menu import Album, BtDevice, Now, PlayerUnavailable, SystemFailed, Track
 
 _ALBUMS = {
@@ -13,6 +17,32 @@ DEMO = [
     for (artist, album), titles in _ALBUMS.items()
     for i, title in enumerate(titles, 1)
 ]
+_COLORS = {  # tło, kształty; „Koncert w stodole” celowo nie ma okładki
+    "Gęślą jaźń": ("#e9c46a", "#264653"),
+    "Peron trzeci": ("#1d3557", "#e63946"),
+    "Ostatnia stacja": ("#3d2c5e", "#f4a261"),
+    "Szum": ("#0b7a75", "#d7f9f1"),
+}
+
+
+def _draw_cover(album: str) -> bytes | None:
+    if album not in _COLORS:
+        return None
+    paper, ink = _COLORS[album]
+    img = Image.new("RGB", (240, 240), paper)
+    draw = ImageDraw.Draw(img)
+    for i in range(5):
+        if album == "Szum":
+            draw.arc((-60, 60 + i * 34, 300, 160 + i * 34), 200, 340, ink, 7)
+        elif album == "Peron trzeci":
+            draw.polygon([(105 - i * 4, 40 + i * 44), (135 + i * 4, 40 + i * 44), (140 + i * 5, 56 + i * 44), (100 - i * 5, 56 + i * 44)], ink)
+        elif album == "Ostatnia stacja":
+            draw.ellipse((70 + i * 10, 50 + i * 10, 170 - i * 10, 150 - i * 10), ink if i % 2 == 0 else paper)
+        else:
+            draw.line((70 + i * 25, 20, 70 + i * 25, 220), ink, 3 + i)
+    out = BytesIO()
+    img.save(out, "JPEG", quality=90)
+    return out.getvalue()
 
 
 class FakePlayer:
@@ -79,6 +109,10 @@ class FakePlayer:
         if not self.queue:
             return None
         return Now(self.queue[self.index], self.elapsed, 215.0, self.playing, self.volume, self.index + 1, len(self.queue))
+
+    def cover(self, track: Track) -> bytes | None:
+        self._check()
+        return _draw_cover(track.album)
 
     def set_output(self, name: str) -> None:
         self._record("set_output", name)

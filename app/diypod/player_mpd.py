@@ -1,11 +1,13 @@
 """Odtwarzacz oparty na MPD."""
+import hashlib
 import re
 import unicodedata
 from contextlib import contextmanager
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 import mpd
 
+from diypod.covers import thumbnail
 from diypod.menu import Album, Now, PlayerUnavailable, Track
 
 QUEUE_BEFORE, QUEUE_MAX = 100, 1000  # przy „Utworach” z całej karty kolejka nie może objąć wszystkiego
@@ -37,10 +39,11 @@ def _raw(name: str, fallback: str) -> str:
 
 
 class MpdPlayer:
-    def __init__(self, client=None, host: str = "/run/mpd/socket"):
+    def __init__(self, client=None, host: str = "/run/mpd/socket", covers: Path = Path("/data/okladki")):
         self._client = client or mpd.MPDClient()
         self._client.timeout = 5
         self._host = host
+        self._covers = covers
         self._connected = False
 
     @contextmanager
@@ -85,6 +88,36 @@ class MpdPlayer:
     def update_library(self) -> None:
         with self._mpd() as c:
             c.update()
+        for file in self._covers.glob("*.jpg"):
+            file.unlink(missing_ok=True)
+
+    def cover(self, track: Track) -> bytes | None:
+        """Okładka z tagu albo z pliku w folderze albumu. Pusty plik w pamięci podręcznej znaczy: nie ma żadnej."""
+        key = track.uri if track.album == NO_ALBUM else f"{PurePosixPath(track.uri).parent}\n{track.album}"
+        file = self._covers / (hashlib.sha1(key.encode()).hexdigest() + ".jpg")
+        try:
+            return file.read_bytes() or None
+        except OSError:
+            pass
+        with self._mpd() as c:
+            self._try(c.binarylimit, 1 << 20)  # domyślne kawałki po 8 kB oznaczają setki zapytań na okładkę
+            data = self._try(c.readpicture, track.uri) or self._try(c.albumart, track.uri) or {}
+        small = thumbnail(data["binary"]) if data.get("binary") else None
+        try:
+            self._covers.mkdir(parents=True, exist_ok=True)
+            file.with_suffix(".tmp").write_bytes(small or b"")
+            file.with_suffix(".tmp").replace(file)
+        except OSError:
+            pass  # bez zapisu okładka wczyta się następnym razem od nowa
+        return small
+
+    @staticmethod
+    def _try(command, *args):
+        """Odmowa MPD (nie ma pliku, nic nie gra) to zwykła odpowiedź, a nie awaria odtwarzacza."""
+        try:
+            return command(*args)
+        except mpd.CommandError:
+            return None
 
     # --- odtwarzanie ---
 
@@ -115,10 +148,7 @@ class MpdPlayer:
 
     def _skip(self, command: str) -> None:
         with self._mpd() as c:
-            try:
-                getattr(c, command)()
-            except mpd.CommandError:
-                pass  # nic nie gra, więc nie ma czego przełączać
+            self._try(getattr(c, command))
 
     def change_volume(self, delta: int) -> None:
         with self._mpd() as c:

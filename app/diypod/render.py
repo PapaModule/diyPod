@@ -1,7 +1,9 @@
 """Widok → obraz 320×240, w stylu ostatnich iPodów Classic."""
+from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from diypod.menu import ListView, MessageView, NowView
 
@@ -96,10 +98,22 @@ def _list(img, draw, view: ListView) -> None:
         draw.rectangle((W - 6, TITLE, W - 1, H), BAR)
         draw.rectangle((W - 5, top + 1, W - 2, top + size - 2), FAINT)
     if view.split:
-        _cover(img, draw, (HALF, 0, W, H))
+        _cover(img, draw, (HALF, 0, W, H), view.cover)
 
 
-def _cover(img, draw, box: tuple[int, int, int, int]) -> None:
+@lru_cache(maxsize=4)
+def _picture(data: bytes, size: tuple[int, int]) -> Image.Image | None:
+    try:
+        return ImageOps.fit(Image.open(BytesIO(data)).convert("RGB"), size)
+    except OSError:
+        return None
+
+
+def _cover(img, draw, box: tuple[int, int, int, int], data: bytes | None) -> None:
+    picture = _picture(data, (box[2] - box[0], box[3] - box[1])) if data else None
+    if picture:
+        img.paste(picture, box[:2])
+        return
     draw.rectangle((box[0], box[1], box[2] - 1, box[3] - 1), SHADE)
     draw.text(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), "♪", PAPER, NOTE, anchor="mm")
 
@@ -113,7 +127,7 @@ def _now(img, draw, view: NowView) -> None:
     now = view.now
     _title(draw, "Teraz odtwarzane", now.playing, right="Bluetooth" if view.output == "Bluetooth" else "Kabel")
     top = TITLE + 14
-    _cover(img, draw, (MARGIN, top, MARGIN + COVER, top + COVER))
+    _cover(img, draw, (MARGIN, top, MARGIN + COVER, top + COVER), view.cover)
     left, y = MARGIN + COVER + 12, top + 12
     width = W - MARGIN - left
     lines = [(text, FONT, INK) for text in wrap(now.track.title, FONT, width)]

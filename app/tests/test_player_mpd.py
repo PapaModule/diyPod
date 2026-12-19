@@ -1,5 +1,8 @@
+from io import BytesIO
+
 import mpd
 import pytest
+from PIL import Image
 
 from diypod.menu import Album, Now, PlayerUnavailable, Track
 from diypod.player_mpd import MpdPlayer
@@ -159,3 +162,63 @@ def test_huge_library_queues_only_the_neighbourhood(start, first, position):
     added = [cmd[1] for cmd in c.sent if cmd[0] == "add"]
     assert len(added) <= 1000 and added[0] == first
     assert ("play", position) in c.sent and added[position] == str(start)
+
+
+PNG = BytesIO()
+Image.new("RGB", (500, 500), "red").save(PNG, "PNG")
+PNG = PNG.getvalue()
+SONG = Track("Zespół/Album/01.flac", "T", "Zespół", "Album")
+NO_FILE = mpd.CommandError("[50@0] {albumart} No file exists")
+
+
+def asked(c):
+    return [cmd[0] for cmd in c.sent if cmd[0] in ("readpicture", "albumart")]
+
+
+def test_embedded_cover_is_shrunk_and_remembered(tmp_path):
+    c = Client(readpicture={"binary": PNG})
+    small = MpdPlayer(c, covers=tmp_path / "okladki").cover(SONG)
+    assert Image.open(BytesIO(small)).size == (240, 240)
+    again = MpdPlayer(c, covers=tmp_path / "okladki")
+    assert again.cover(Track("Zespół/Album/02.flac", "U", "Zespół", "Album")) == small
+    assert asked(c) == ["readpicture"]
+
+
+def test_cover_file_next_to_the_music(tmp_path):
+    c = Client(readpicture={}, albumart={"binary": PNG})
+    assert MpdPlayer(c, covers=tmp_path).cover(SONG)
+    assert asked(c) == ["readpicture", "albumart"]
+
+
+def test_missing_cover_is_not_a_player_failure_and_is_remembered(tmp_path):
+    c = Client(readpicture={}, albumart=NO_FILE, binarylimit=mpd.CommandError("[5@0] {} unknown command"))
+    p = MpdPlayer(c, covers=tmp_path)
+    assert p.cover(SONG) is None and p.cover(SONG) is None
+    assert c.connects == 1 and asked(c) == ["readpicture", "albumart"]
+
+
+def test_tracks_without_album_keep_their_own_covers(tmp_path):
+    c = Client(readpicture={"binary": PNG})
+    p = MpdPlayer(c, covers=tmp_path)
+    for name in ("a", "b"):
+        p.cover(Track(f"Różne/{name}.flac", name, "X", "Nieznany album"))
+    assert asked(c) == ["readpicture"] * 2
+
+
+def test_cover_works_when_it_cannot_be_saved(tmp_path):
+    (tmp_path / "plik").write_text("")
+    assert MpdPlayer(Client(readpicture={"binary": PNG}), covers=tmp_path / "plik").cover(SONG)
+
+
+def test_library_update_forgets_old_covers(tmp_path):
+    c = Client(readpicture={"binary": PNG})
+    p = MpdPlayer(c, covers=tmp_path)
+    p.cover(SONG)
+    p.update_library()
+    p.cover(SONG)
+    assert asked(c) == ["readpicture"] * 2
+
+
+def test_lost_connection_during_cover_is_a_player_failure(tmp_path):
+    with pytest.raises(PlayerUnavailable):
+        MpdPlayer(Client(readpicture=mpd.ConnectionError("lost")), covers=tmp_path).cover(SONG)

@@ -1,4 +1,5 @@
 """Menu sterowane kółkiem: zdarzenie wchodzi, widok wychodzi. Nic tu nie wie o sprzęcie."""
+import random
 import time
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -6,6 +7,7 @@ from typing import Callable, Protocol
 
 SLEEP_AFTER = 15.0
 VOLUME_STEP = 2
+IDLE = 0.4  # okładki wczytują się dopiero, gdy kółko stoi, żeby lista się nie zacinała
 
 
 class Event(Enum):
@@ -69,6 +71,7 @@ class Player(Protocol):
     def prev(self) -> None: ...
     def change_volume(self, delta: int) -> None: ...
     def now(self) -> Now | None: ...
+    def cover(self, track: Track) -> bytes | None: ...
     def set_output(self, name: str) -> None: ...
     def update_library(self) -> None: ...
 
@@ -89,12 +92,14 @@ class ListView:
     arrow: bool = False  # wybór prowadzi do kolejnego ekranu
     split: bool = False  # druga połowa ekranu na okładkę
     playing: bool | None = None  # None: nic nie gra
+    cover: bytes | None = None
 
 
 @dataclass(frozen=True)
 class NowView:
     now: Now
     output: str
+    cover: bytes | None = None
 
 
 @dataclass(frozen=True)
@@ -145,6 +150,9 @@ class Menu:
         self._now: Now | None = None
         self._output: str | None = None  # None: jeszcze nieustawione, MPD pamięta stan sprzed restartu
         self._bt_mac: str | None = None
+        self._cover: bytes | None = None
+        self._cover_track: Track | None = None
+        self._want_random_cover = True
         self._stack: list = [_List("diyPod", [
             ("Artyści", self._artists),
             ("Albumy", self._all_albums),
@@ -177,6 +185,7 @@ class Menu:
             if self._output is None:
                 self._set_output("DAC")
             self._check_headphones()
+            self._load_cover()
         except PlayerUnavailable:
             if isinstance(self._top, _Now):
                 self._wait_for_player()
@@ -189,10 +198,11 @@ class Menu:
         if isinstance(top, _Message):
             return MessageView(top.text)
         if isinstance(top, _Now):
-            return NowView(self._now, self._output or "DAC") if self._now else MessageView("Nic nie gra")
+            return NowView(self._now, self._output or "DAC", self._current_cover()) if self._now else MessageView("Nic nie gra")
         if not top.rows:
             return MessageView(top.empty)
-        return ListView(top.title, top.rows, top.selected, top.arrow, top.split, self._now.playing if self._now else None)
+        return ListView(top.title, top.rows, top.selected, top.arrow, top.split,
+                        self._now.playing if self._now else None, self._cover if top.split else None)
 
     # --- zdarzenia ---
 
@@ -257,6 +267,27 @@ class Menu:
     def _show_now(self) -> None:
         self._now = self._player.now()
         self._stack.append(_Now())
+
+    # --- okładki ---
+
+    def _current_cover(self) -> bytes | None:
+        """Przy zmianie albumu lepiej przez chwilę nie mieć okładki, niż pokazać cudzą."""
+        same = self._cover_track and self._cover_track.album == self._now.track.album
+        return self._cover if same else None
+
+    def _load_cover(self) -> None:
+        # shortcut: pierwsze wczytanie okładki blokuje kółko, przenieść do wątku, jeśli na urządzeniu trwa ponad 0,3 s
+        if not self.awake or self._clock() - self._last_event < IDLE:
+            return
+        track = self._now.track if self._now else None
+        if track is None and self._want_random_cover:
+            self._want_random_cover = False
+            albums = self._player.albums()
+            tracks = self._player.tracks(random.choice(albums)) if albums else []
+            track = tracks[0] if tracks else None
+        if track and track != self._cover_track:
+            self._cover = self._player.cover(track)
+            self._cover_track = track
 
     # --- wyjście dźwięku ---
 
@@ -325,6 +356,7 @@ class Menu:
             self._top.text = "Import jeszcze trwa"
             return
         self._stack.pop()
+        self._cover_track = None
         self._player.update_library()
 
     def _poweroff(self) -> None:

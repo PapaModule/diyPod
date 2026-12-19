@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>diyPod</title>
+<meta name="claude:search" content="Dashboard projektu diyPod: kieszonkowego odtwarzacza muzyki lossless z kółkiem, w duchu iPoda. Pokazuje etapy, dwie wersje obudowy w przekroju, części z cenami, decyzje i otwarte sprawy. Rysunek urządzenia z działającym kółkiem służy jako menu. Różowe tło i biały odtwarzacz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0d15);--ink:light-dark(#141414,#f7eef2);--soft:light-dark(#5a5357,#c9b4be);--line:light-dark(#d9d3d6,#4d3541);--field:light-dark(#ff6aa2,#7d1f4b);--fink:light-dark(#141414,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;overflow-x:clip}
+.in{max-width:1120px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+h1{font-size:clamp(38px,6vw,52px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:32px;line-height:1.1;margin:0 0 20px;font-weight:700}
+h3{font-size:20px;line-height:1.25;margin:0 0 4px;font-weight:600}
+p{margin:0 0 12px;max-width:66ch}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.hero{background:var(--field);color:var(--fink)}
+.hero .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+/* przód w skali: 1 mm = --u */
+.pod{--u:clamp(3.5px,.45vw,4.4px);width:calc(75*var(--u));height:calc(115*var(--u));background:linear-gradient(#fff,#ececee);border-radius:calc(6*var(--u));box-shadow:inset 0 0 0 1px #c9c9cd,calc(3*var(--u)) calc(4*var(--u)) 0 rgb(0 0 0/.16);position:relative;color:#16202a;margin:0 auto}
+.scr{position:absolute;left:calc(8*var(--u));top:calc(8*var(--u));width:calc(59*var(--u));height:calc(44*var(--u));background:#cfe0ec;border-radius:calc(1.5*var(--u));box-shadow:inset 0 0 0 2px #3b444c;padding:7px 4px;display:flex;flex-direction:column}
+.scr a{flex:1;display:flex;align-items:center;padding:0 9px;font-size:16px;font-weight:600;line-height:1;text-decoration:none;color:#16202a}
+.scr a.on{background:#16202a;color:#fff}
+.whl{position:absolute;left:calc(17.5*var(--u));top:calc(62*var(--u));width:calc(40*var(--u));height:calc(40*var(--u));border-radius:50%;background:#d3d4d8;box-shadow:inset 0 0 0 1px #b4b5ba}
+.whl button{position:absolute;border:0;background:none;color:#4a4c52;font:600 15px/1 inherit;cursor:pointer;width:64px;height:44px;left:calc(50% - 32px)}
+.whl .u{top:0}.whl .d{bottom:0}
+.whl .c{width:calc(15*var(--u));height:calc(15*var(--u));left:calc(50% - 7.5*var(--u));top:calc(50% - 7.5*var(--u));border-radius:50%;background:#fafafb;box-shadow:inset 0 0 0 1px #b4b5ba;font-size:14px}
+.now{font-size:20px;max-width:46ch}
+.cut{margin:22px 0 0;max-width:560px}
+.cut svg{display:block;width:100%;height:auto;overflow:visible}
+.cut text{font:600 4.6px "Source Sans 3",sans-serif;fill:#16202a;text-anchor:middle}
+.cut figcaption{display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:6px}
+ol.st{list-style:none;margin:0;padding:0}
+ol.st li{display:grid;grid-template-columns:56px minmax(0,1fr) 150px;gap:16px;padding:16px;border-top:1px solid var(--line)}
+ol.st b{font-size:34px;line-height:1;font-weight:700}
+ol.st p{margin:0;color:var(--soft)}
+ol.st .cur{background:var(--field);color:var(--fink);border-color:transparent}
+ol.st .cur p{color:inherit}
+ol.st span{font-weight:600;text-align:right}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-top:1px solid var(--line)}
+thead th{border:0;color:var(--soft);font-weight:600}
+td small{display:block;font-size:15px;color:var(--soft)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.no{font-weight:700;text-decoration:underline wavy #ff4f90 2px;text-underline-offset:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,72px)}
+dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px;color:var(--soft)}
+.alt{background:light-dark(#f3f1f2,#28141f)}
+footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
+@media(max-width:760px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}ol.st li{grid-template-columns:36px minmax(0,1fr)}ol.st span{grid-column:2;text-align:left}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+
+<header class="hero" id="start"><div class="in">
+<div class="pod">
+<nav class="scr" aria-label="Sekcje"><a href="#etapy" class="on">Etapy</a><a href="#czesci">Części</a><a href="#decyzje">Decyzje</a><a href="#otwarte">Otwarte sprawy</a></nav>
+<div class="whl"><button class="u" id="up" aria-label="Poprzednia pozycja">▲</button><button class="c" id="ok" aria-label="Otwórz zaznaczoną sekcję">OK</button><button class="d" id="down" aria-label="Następna pozycja">▼</button></div>
+</div>
+<div>
+<h1>diyPod</h1>
+<p class="now">Projekt czeka na zatwierdzenie. Nic nie jest jeszcze kupione ani zbudowane.</p>
+<p>Odtwarzacz lossless z kółkiem i kartą do 2 TB. Jedna elektronika, wspólny przód i dwa wymienne tyły.</p>
+<figure class="cut"><figcaption><h3>Cienka, cel ok. 17 mm</h3><span>2000–2500 mAh, ok. 2,5–5 h grania</span></figcaption>
+<svg viewBox="0 0 115 17" role="img" aria-label="Przekrój cienkiej wersji: ekran i kółko z przodu, za nimi obok siebie Raspberry Pi, DAC i ogniwo"><rect width="115" height="17" rx="3" fill="#fff"/><g fill="#cfe0ec"><rect x="4" y="1.5" width="43" height="6.6"/></g><rect x="62" y="1.5" width="34" height="6.6" fill="#d3d4d8"/><rect x="2.5" y="9" width="30" height="6.5" fill="#b9dcc0"/><rect x="33.5" y="9" width="29" height="6.5" fill="#f6dc83"/><rect x="63.5" y="9" width="49" height="6.5" fill="#f4a9c5"/><text x="25.5" y="6.4">ekran</text><text x="79" y="6.4">kółko</text><text x="17.5" y="13.8">Pi</text><text x="48" y="13.8">DAC</text><text x="88" y="13.8">ogniwo</text></svg></figure>
+<figure class="cut"><figcaption><h3>Grubsza, cel ok. 22 mm</h3><span>ok. 3000 mAh, ok. 4–6 h grania</span></figcaption>
+<svg viewBox="0 0 115 22" role="img" aria-label="Przekrój grubszej wersji: ta sama elektronika, a większe ogniwo w osobnej warstwie z tyłu"><rect width="115" height="22" rx="3" fill="#fff"/><rect x="4" y="1.5" width="43" height="6.6" fill="#cfe0ec"/><rect x="62" y="1.5" width="34" height="6.6" fill="#d3d4d8"/><rect x="2.5" y="8.6" width="30" height="5.8" fill="#b9dcc0"/><rect x="33.5" y="8.6" width="29" height="5.8" fill="#f6dc83"/><rect x="17" y="14.9" width="81" height="5.7" fill="#f4a9c5"/><text x="25.5" y="6.4">ekran</text><text x="79" y="6.4">kółko</text><text x="17.5" y="13">Pi</text><text x="48" y="13">DAC</text><text x="57.5" y="19.3">ogniwo</text></svg></figure>
+<p style="margin-top:14px">Przekroje są w skali, ale grubość i czas grania to szacunki do zmierzenia.</p>
+</div></div></header>
+
+<main>
+<section id="etapy"><div class="in"><h2>Etapy</h2><ol class="st">
+<li class="cur"><b>1</b><div><h3>Projekt</h3><p>Gotowe, gdy zatwierdzisz dokument projektu.</p></div><span>czeka na Ciebie</span></li>
+<li><b>2</b><div><h3>Zamówienie</h3><p>Potwierdzone piny, wymiary i wysyłka do Polski, potem zakupy.</p></div><span>później</span></li>
+<li><b>3</b><div><h3>Prototyp na biurku</h3><p>20 zimnych startów z baterii, godzina FLAC bez trzasków, zmierzony pobór prądu.</p></div><span>później</span></li>
+<li><b>4</b><div><h3>Kółko i interfejs</h3><p>Album da się wybrać samym kółkiem, a pamięci RAM wystarcza.</p></div><span>później</span></li>
+<li><b>5</b><div><h3>Bluetooth i import</h3><p>AirPods Pro 2 grają, a 20 wyłączeń nie psuje karty.</p></div><span>później</span></li>
+<li><b>6</b><div><h3>Obudowa</h3><p>Oba tyły pasują do wspólnego przodu i nic nie naciska na ogniwo. Drukuje znajomy.</p></div><span>później</span></li>
+</ol></div></section>
+
+<section id="czesci" class="alt"><div class="in"><h2>Części: ok. 370 zł za komplet</h2>
+<p>Z jednym ogniwem, bez karty, obudowy i wysyłki. Ceny i stany z 19.12.2026, tylko sklepy europejskie.</p>
+<table class="stack"><thead><tr><th>Część</th><th>Sklep</th><th>Cena</th><th>Dostępność</th></tr></thead><tbody>
+<tr><td>Raspberry Pi Zero 2 WH</td><td><a href="https://www.berrybase.de/en/raspberry-pi-zero-2-wh">BerryBase, Niemcy</a></td><td class="n">23,90 €</td><td>ponad 100 szt., limit 1 na klienta</td></tr>
+<tr><td>Kółko ANO na płytce <small>34,4 mm średnicy, 6 mm wysokości</small></td><td><a href="https://www.berrybase.de/en/search?search=ADA6311">BerryBase</a></td><td class="n">11,30 €</td><td>6 szt.</td></tr>
+<tr><td>DAC Pico Audio Pack <small>PCM5100A, wzmacniacz słuchawkowy, 3,5 mm</small></td><td><a href="https://www.berrybase.de/en/raspberry-pi-pico-audio-pack-line-out-and-headphone-amplifier">BerryBase</a></td><td class="n">18,50 €</td><td>10 szt.</td></tr>
+<tr><td>Ładowarka USB-C bq25185</td><td><a href="https://www.berrybase.de/en/adafruit-bq25185-charger-voltage-converter-for-batteries-from-500mah-jst-ph-2-pin-usb-dc-solar-5v-1a">BerryBase</a></td><td class="n">8,90 €</td><td>32 szt.</td></tr>
+<tr><td>Ekran IPS 2,4″, 240 × 320</td><td><a href="https://botland.com.pl/wyswietlacze-ips/22444-wyswietlacz-lcd-24-240x320px-spi-65k-rgb-do-raspberry-pi-arduino-stm32-waveshare-18366.html">Botland, Polska</a></td><td class="n">49,90 zł</td><td>od ok. 23.12</td></tr>
+<tr><td>Ogniwo 2500 mAh, cienka</td><td><a href="https://www.berrybase.de/en/lp-785060-lithium-polymer-lipo-battery-3.7v-2500mah-with-2-pin-jst-connector">BerryBase</a></td><td class="n">7,70 €</td><td><span class="no">chwilowo brak</span></td></tr>
+<tr><td>Ogniwo 3000 mAh, grubsza</td><td><a href="https://www.berrybase.de/en/soldered-li-ion-akku-lithium-polymer-605080-3-7v-3000mah-mit-2-pin-jst-stecker">BerryBase</a></td><td class="n">12,00 €</td><td><span class="no">chwilowo brak</span></td></tr>
+</tbody></table></div></section>
+
+<div class="in two">
+<section id="decyzje"><h2>Decyzje</h2><dl>
+<dt>Karta microSD zamiast dysku</dt><dd>Więcej miejsca, mniej prądu, odporność na wstrząsy.</dd>
+<dt>Raspberry Pi Zero 2 W z Linuksem</dt><dd>Szybsza droga do działającego odtwarzacza niż mikrokontroler.</dd>
+<dt>Mechaniczne kółko</dt><dd>Obraca się naprawdę, jak w pierwszym iPodzie.</dd>
+<dt>Słuchawki</dt><dd>Głównie HD 25 po kablu, AirPods Pro 2 przez Bluetooth. Lossless działa po kablu.</dd>
+<dt>Obie grubości</dt><dd>Wspólny przód i elektronika, dwa tyły do wymiany. Do potwierdzenia.</dd>
+<dt>Tylko europejskie sklepy</dt><dd>Przez to odpadł DAC InnoMaker Mini.</dd>
+</dl></section>
+<section id="otwarte"><h2>Otwarte sprawy</h2><dl>
+<dt>Brakuje ogniw</dt><dd>Nie ma jeszcze pasującego ogniwa dostępnego z potwierdzoną wysyłką do Polski.</dd>
+<dt>Wymiary ogniwa 3000 mAh</dt><dd>Sklep i producent podają różne. Obudowę rysujemy po zmierzeniu kupionej sztuki.</dd>
+<dt>Start z baterii</dt><dd>Przetwornica może się wyłączyć przy nagłym poborze. To pierwszy test prototypu.</dd>
+<dt>DAC z płytki dla Pico</dt><dd>Trzeba go połączyć z Pi Zero przewodami i sprawdzić sterownik.</dd>
+<dt>Grubość 17 mm</dt><dd>Nieznana jest jeszcze wysokość ekranu i DAC-a po usunięciu złączy.</dd>
+<dt>AirPods Pro 2 z Linuksem</dt><dd>Zdarzają się zgłoszenia braku dźwięku, więc potrzebny jest test.</dd>
+</dl></section>
+</div>
+</main>
+<footer><div class="in"><p><a href="https://github.com/PapaModule/diyPod/blob/main/docs/superpowers/specs/2026-12-19-diypod-design.md">Pełny projekt w prywatnym repo</a></p><p>Stan na 19.12.2026. Projekt recenzował Codex.</p></div></footer>
+
+<script>{
+const a=[...document.querySelectorAll('.scr a')],$=i=>document.getElementById(i);let n=0;
+const go=d=>{n=(n+d+a.length)%a.length;a.forEach((e,i)=>e.classList.toggle('on',i===n))};
+$('up').addEventListener('click',()=>go(-1));
+$('down').addEventListener('click',()=>go(1));
+$('ok').addEventListener('click',()=>document.querySelector(a[n].getAttribute('href')).scrollIntoView());
+}</script>
+</body></html>

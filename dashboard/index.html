@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <title>diyPod</title>
-<meta name="claude:search" content="Dashboard projektu diyPod: kieszonkowego odtwarzacza muzyki lossless z kółkiem, w duchu iPoda. Pokazuje etapy, dwie wersje obudowy w przekroju, listę zakupów do odhaczania z cenami, decyzje i otwarte sprawy. Rysunek urządzenia z działającym kółkiem służy jako menu. Różowe tło i biały odtwarzacz.">
+<meta name="claude:search" content="Dashboard projektu diyPod: kieszonkowego odtwarzacza muzyki lossless z kółkiem, w duchu iPoda. Pokazuje etapy, dwie wersje obudowy w przekroju, listę zakupów do odhaczania z cenami, decyzje i otwarte sprawy. Ma też schemat połączeń i obracany model obudowy 3D. Rysunek urządzenia z działającym kółkiem służy jako menu. Różowe tło i biały odtwarzacz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
@@ -20,11 +20,11 @@ a{color:inherit;text-underline-offset:3px}
 .hero{background:var(--field);color:var(--fink)}
 .hero .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 /* przód w skali: 1 mm = --u */
-.pod{--u:clamp(3.5px,.45vw,4.4px);width:calc(75*var(--u));height:calc(115*var(--u));background:linear-gradient(#fff,#ececee);border-radius:calc(6*var(--u));box-shadow:inset 0 0 0 1px #c9c9cd,calc(3*var(--u)) calc(4*var(--u)) 0 rgb(0 0 0/.16);position:relative;color:#16202a;margin:0 auto}
-.scr{position:absolute;left:calc(8*var(--u));top:calc(8*var(--u));width:calc(59*var(--u));height:calc(44*var(--u));background:#fff;border-radius:calc(1.5*var(--u));box-shadow:inset 0 0 0 2px #3b444c;padding:7px 4px;display:flex;flex-direction:column}
-.scr a{flex:1;display:flex;align-items:center;padding:0 9px;font-size:16px;font-weight:600;line-height:1;text-decoration:none;color:#16202a}
+.pod{--u:clamp(3.5px,.45vw,4.4px);width:calc(80*var(--u));height:calc(125*var(--u));background:linear-gradient(#fff,#ececee);border-radius:calc(6*var(--u));box-shadow:inset 0 0 0 1px #c9c9cd,calc(3*var(--u)) calc(4*var(--u)) 0 rgb(0 0 0/.16);position:relative;color:#16202a;margin:0 auto}
+.scr{position:absolute;left:calc(15.5*var(--u));top:calc(11.8*var(--u));width:calc(49*var(--u));height:calc(37*var(--u));background:#fff;border-radius:calc(1.5*var(--u));box-shadow:inset 0 0 0 2px #3b444c;padding:4px 3px;display:flex;flex-direction:column}
+.scr a{flex:1;display:flex;align-items:center;padding:0 9px;font-size:15px;font-weight:600;line-height:1;text-decoration:none;color:#16202a}
 .scr a.on{background:#1c6cc8;color:#fff}
-.whl{position:absolute;left:calc(17.5*var(--u));top:calc(62*var(--u));width:calc(40*var(--u));height:calc(40*var(--u));border-radius:50%;background:#d3d4d8;box-shadow:inset 0 0 0 1px #b4b5ba}
+.whl{position:absolute;left:calc(22.8*var(--u));top:calc(70.3*var(--u));width:calc(34.4*var(--u));height:calc(34.4*var(--u));border-radius:50%;background:#d3d4d8;box-shadow:inset 0 0 0 1px #b4b5ba}
 .whl button{position:absolute;border:0;background:none;color:#4a4c52;font:600 15px/1 inherit;cursor:pointer;width:64px;height:44px;left:calc(50% - 32px)}
 .whl .u{top:0}.whl .d{bottom:0}
 .whl .c{width:calc(15*var(--u));height:calc(15*var(--u));left:calc(50% - 7.5*var(--u));top:calc(50% - 7.5*var(--u));border-radius:50%;background:#fafafb;box-shadow:inset 0 0 0 1px #b4b5ba;font-size:14px}
@@ -49,6 +49,9 @@ tfoot td{font-weight:600}tfoot tr:last-child td{border-top:2px solid}
 .buy{table-layout:fixed}.buy th:nth-child(2){width:90px}.buy th:nth-child(3){width:110px}.buy th:nth-child(4){width:30%}
 .buy label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.buy input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#d6216b}
 .buy tr:has(:checked) label span{text-decoration:line-through;opacity:.65}
+.scroll{overflow-x:auto}.scroll img{display:block;width:100%;min-width:720px;height:auto}.after{margin-top:16px}
+.view{background:light-dark(#fff,#e9e4e7);border-radius:10px;margin:18px 0 12px}.view img,.view canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;touch-action:pan-y;cursor:grab}.view [hidden],.ctl[hidden]{display:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px}.ctl button{font-family:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:8px;background:none;color:var(--ink);cursor:pointer}.ctl [aria-pressed=true]{background:var(--ink);color:var(--bg)}.ctl span{color:var(--soft)}
 ul{margin:0;padding-left:20px}li{margin-bottom:6px}ol.st li{margin:0}
 td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .no{font-weight:700;text-decoration:underline wavy #ff4f90 2px;text-underline-offset:4px}
@@ -57,24 +60,24 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px;color:var(--soft)}
 .alt{background:light-dark(#f3f1f2,#28141f)}
 footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 @media(max-width:760px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}ol.st li{grid-template-columns:36px minmax(0,1fr)}ol.st span{grid-column:2;text-align:left}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}.buy tr{grid-template-columns:70px 80px minmax(0,1fr)}.buy td:first-child{grid-column:1/-1}.buy tbody td:nth-child(2){padding-left:36px;grid-column:1}.buy tbody tr{grid-template-columns:96px 72px minmax(0,1fr)}.buy tfoot tr{grid-template-columns:minmax(0,1fr) auto}.buy tfoot td:first-child{grid-column:1}.buy tfoot td:nth-child(2){display:none}.buy tfoot td:last-child{grid-column:1/-1}.buy tfoot td:empty{display:none}tfoot tr:last-child td{border:0}tfoot tr:last-child{border-top:2px solid}}
+@media(max-width:600px){.view img,.view canvas{aspect-ratio:1}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}.buy tr{grid-template-columns:70px 80px minmax(0,1fr)}.buy td:first-child{grid-column:1/-1}.buy tbody td:nth-child(2){padding-left:36px;grid-column:1}.buy tbody tr{grid-template-columns:96px 72px minmax(0,1fr)}.buy tfoot tr{grid-template-columns:minmax(0,1fr) auto}.buy tfoot td:first-child{grid-column:1}.buy tfoot td:nth-child(2){display:none}.buy tfoot td:last-child{grid-column:1/-1}.buy tfoot td:empty{display:none}tfoot tr:last-child td{border:0}tfoot tr:last-child{border-top:2px solid}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 
 <header class="hero" id="start"><div class="in">
 <div class="pod">
-<nav class="scr" aria-label="Sekcje"><a href="#etapy" class="on">Etapy</a><a href="#czesci">Zakupy</a><a href="#decyzje">Decyzje</a><a href="#otwarte">Otwarte sprawy</a></nav>
+<nav class="scr" aria-label="Sekcje"><a href="#etapy" class="on">Etapy</a><a href="#czesci">Zakupy</a><a href="#schemat">Schemat</a><a href="#obudowa">Obudowa</a><a href="#decyzje">Decyzje</a></nav>
 <div class="whl"><button class="u" id="up" aria-label="Poprzednia pozycja">▲</button><button class="c" id="ok" aria-label="Otwórz zaznaczoną sekcję">OK</button><button class="d" id="down" aria-label="Następna pozycja">▼</button></div>
 </div>
 <div>
 <h1>diyPod</h1>
-<p class="now">Menu działa już w symulatorze na Macu, a lista zakupów jest gotowa. Teraz kolej na zamówienie.</p>
+<p class="now">Menu działa w symulatorze, lista zakupów i wstępna obudowa są gotowe. Teraz kolej na zamówienie.</p>
 <p>Odtwarzacz lossless z kółkiem i kartą do 2 TB. Jedna elektronika, wspólny przód i dwa wymienne tyły.</p>
-<figure class="cut"><figcaption><h3>Cienka, cel ok. 17 mm</h3><span>2000–2500 mAh, ok. 2,5–5 h grania</span></figcaption>
-<svg viewBox="0 0 115 17" role="img" aria-label="Przekrój cienkiej wersji: ekran i kółko z przodu, za nimi obok siebie Raspberry Pi, DAC i ogniwo"><rect width="115" height="17" rx="3" fill="#fff"/><g fill="#cfe0ec"><rect x="4" y="1.5" width="43" height="6.6"/></g><rect x="62" y="1.5" width="34" height="6.6" fill="#d3d4d8"/><rect x="2.5" y="9" width="30" height="6.5" fill="#b9dcc0"/><rect x="33.5" y="9" width="29" height="6.5" fill="#f6dc83"/><rect x="63.5" y="9" width="49" height="6.5" fill="#f4a9c5"/><text x="25.5" y="6.4">ekran</text><text x="79" y="6.4">kółko</text><text x="17.5" y="13.8">Pi</text><text x="48" y="13.8">DAC</text><text x="88" y="13.8">ogniwo</text></svg></figure>
-<figure class="cut"><figcaption><h3>Grubsza, cel ok. 23 mm</h3><span>2600 mAh, ok. 3,5–5 h grania</span></figcaption>
-<svg viewBox="0 0 115 23" role="img" aria-label="Przekrój grubszej wersji: ta sama elektronika, a większe ogniwo w osobnej warstwie z tyłu"><rect width="115" height="23" rx="3" fill="#fff"/><rect x="4" y="1.5" width="43" height="6.6" fill="#cfe0ec"/><rect x="62" y="1.5" width="34" height="6.6" fill="#d3d4d8"/><rect x="2.5" y="8.6" width="30" height="5.8" fill="#b9dcc0"/><rect x="33.5" y="8.6" width="29" height="5.8" fill="#f6dc83"/><rect x="12.5" y="14.9" width="90" height="6.5" fill="#f4a9c5"/><text x="25.5" y="6.4">ekran</text><text x="79" y="6.4">kółko</text><text x="17.5" y="13">Pi</text><text x="48" y="13">DAC</text><text x="57.5" y="19.8">ogniwo</text></svg></figure>
-<p style="margin-top:14px">Przekroje są w skali, ale grubość i czas grania to szacunki do zmierzenia.</p>
+<figure class="cut"><figcaption><h3>Cienka, ok. 17 mm</h3><span>2600 mAh, ok. 3,5–5 h grania</span></figcaption>
+<svg viewBox="0 0 125 17" role="img" aria-label="Przekrój cienkiej wersji: za ekranem i kółkiem leżą ogniwo i DAC, Raspberry Pi jest obok ogniwa"><rect width="125" height="17" rx="3" fill="#fff"/><rect x="9" y="1.7" width="43.3" height="5.8" fill="#cfe0ec"/><text x="30.65" y="6.2">ekran</text><rect x="69.7" y="1" width="38.1" height="6.6" fill="#d3d4d8"/><text x="88.75" y="5.9">kółko</text><rect x="4.8" y="8.2" width="90" height="6.5" fill="#f4a9c5"/><text x="49.8" y="13.05">ogniwo</text><rect x="95.8" y="8.2" width="24.6" height="6.4" fill="#f6dc83"/><text x="108.1" y="13">DAC</text></svg></figure>
+<figure class="cut"><figcaption><h3>Grubsza, ok. 24 mm</h3><span>4000 mAh, ok. 5–8 h grania</span></figcaption>
+<svg viewBox="0 0 125 24" role="img" aria-label="Przekrój grubszej wersji: ta sama elektronika, a za nią większe ogniwo"><rect width="125" height="24" rx="3" fill="#fff"/><rect x="9" y="1.7" width="43.3" height="5.8" fill="#cfe0ec"/><text x="30.65" y="6.2">ekran</text><rect x="69.7" y="1" width="38.1" height="6.6" fill="#d3d4d8"/><text x="88.75" y="5.9">kółko</text><rect x="2.4" y="8.1" width="65" height="4.9" fill="#b9dcc0"/><text x="34.9" y="12.15">Pi</text><rect x="95.8" y="8.2" width="24.6" height="6.4" fill="#f6dc83"/><text x="108.1" y="13">DAC</text><rect x="5" y="13.6" width="80" height="8" fill="#f4a9c5"/><text x="45" y="19.2">ogniwo</text></svg></figure>
+<p style="margin-top:14px">Przekroje są w skali. Kółko wystaje jeszcze o 1 mm. Grubość i czas grania to szacunki do zmierzenia.</p>
 </div></div></header>
 
 <main>
@@ -85,7 +88,7 @@ footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 <li><b>4</b><div><h3>Prototyp na biurku</h3><p>20 zimnych startów z baterii, po godzinie FLAC 16/44,1 i 24/96 bez trzasków, zmierzony pobór prądu.</p></div><span>później</span></li>
 <li><b>5</b><div><h3>Kółko, ekran i import</h3><p>Album da się wybrać samym kółkiem, a 20 wyłączeń nie psuje karty.</p></div><span>później</span></li>
 <li><b>6</b><div><h3>Bluetooth</h3><p>AirPods Pro 2 grają godzinę, a po rozłączeniu muzyka się zatrzymuje.</p></div><span>później</span></li>
-<li><b>7</b><div><h3>Obudowa</h3><p>Oba tyły pasują do wspólnego przodu i nic nie naciska na ogniwo. Drukuje znajomy.</p></div><span>później</span></li>
+<li><b>7</b><div><h3>Obudowa</h3><p>Wstępny model jest gotowy. Oba tyły pasują do wspólnego przodu i nic nie naciska na ogniwo. Drukuje znajomy.</p></div><span>później</span></li>
 </ol></div></section>
 
 <section id="czesci" class="alt"><div class="in"><h2>Lista zakupów: ok. 440 zł</h2>
@@ -111,8 +114,23 @@ footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 <div class="two">
 <div><h3 class="shop">Już masz</h3><ul><li>lutownica</li><li>miernik</li><li>karty microSD; do testów wystarczy 16 GB</li></ul>
 <h3 class="shop">Znajdź w domu</h3><ul><li>ładowarka USB-C i kabel USB-C → micro-USB, tylko do pierwszych testów</li><li>kabel USB-C, do ładowania gotowego urządzenia</li><li>cyna i koszulki termokurczliwe</li></ul></div>
-<div><h3 class="shop">Tego jeszcze nie kupuj</h3><ul><li>Duża karta na muzykę: dopiero gdy prototyp zagra.</li><li>Ogniwo do cienkiej wersji: 2500 mAh w BerryBase jest wyprzedane.</li><li>Druk obudowy i śrubki: po zmierzeniu prawdziwych części.</li><li>Ogniwo Akyga 2100 mAh z Botlandu: opis podaje prądy jak dla 1500 mAh, więc pojemność jest niepewna.</li></ul></div>
+<div><h3 class="shop">Tego jeszcze nie kupuj</h3><ul><li>Duża karta na muzykę: dopiero gdy prototyp zagra.</li><li>Ogniwo 4000 mAh do grubszej wersji: <a href="https://botland.com.pl/szukaj?s=akumulator%20li-pol%204000mah%201s">Botland, 39,90 zł</a>, wysyłka ok. 28.12. Najpierw uruchamiamy cienką.</li><li>Druk obudowy i śrubki: po zmierzeniu prawdziwych części.</li><li>Ogniwo Akyga 2100 mAh z Botlandu: opis podaje prądy jak dla 1500 mAh, więc pojemność jest niepewna.</li></ul></div>
 </div>
+</div></section>
+
+<section id="schemat"><div class="in"><h2>Jak to jest połączone</h2>
+<p>Raspberry Pi czyta muzykę z karty i wysyła ją cyfrowo do DAC-a. Zasilanie (różowe linie) idzie z ogniwa przez ładowarkę, która robi z niego 5 V.</p>
+<div class="scroll"><img src="schemat.svg" alt="Schemat połączeń: USB-C i ogniwo do ładowarki, 5 V do Raspberry Pi i DAC-a, kółko i karta do Raspberry Pi, z niego obraz na ekran i dźwięk do DAC-a, dalej słuchawki i wzmacniacz" width="960" height="500"></div>
+<p class="after">Dokładne piny są w <a href="https://github.com/PapaModule/diyPod/blob/main/hardware/wiring.md">tabeli okablowania</a>.</p>
+</div></section>
+
+<section id="obudowa" class="alt"><div class="in"><h2>Wstępna obudowa: 80 × 125 mm</h2>
+<p>Cała elektronika wisi na przodzie, a tył jest pokrywą z ogniwem na cztery śruby M2. Dlatego wystarczy wymienić tył, żeby zmienić grubość.</p>
+<div class="view"><img id="still" src="obudowa.png" alt="Złożony diyPod i jego części rozłożone warstwami: przód, ekran i kółko, Raspberry Pi z DAC-em i ładowarką, ogniwo, tył"><canvas id="model" tabindex="0" role="img" aria-label="Obracany model obudowy. Strzałki obracają." hidden></canvas></div>
+<div class="ctl" id="ctl" hidden><button id="m-thin" aria-pressed="true">Cienka</button><button id="m-deep" aria-pressed="false">Grubsza</button><button id="m-open">Złóż</button><span>Przeciągnij, żeby obrócić.</span></div>
+<div class="scroll"><img src="uklad.svg" alt="Rzuty obudowy: przód, rozmieszczenie części w cienkiej i grubszej wersji oraz dolna krawędź z gniazdami" width="960" height="494"></div>
+<div class="two after"><div><h3 class="shop">Skąd te wymiary</h3><ul><li>Szerokość wymusza płytka ekranu: ma 70,5 mm, a obraz leży na niej 2 mm od środka.</li><li>Długość wymuszają ogniwo 90 mm i DAC pod nim.</li><li>Dla porównania iPod Classic miał 62 × 104 mm.</li></ul></div>
+<div><h3 class="shop">Do zmierzenia przed drukiem</h3><ul><li>grubość ekranu, Pi, ładowarki i DAC-a bez listew</li><li>położenie obrazu, gniazd i karty</li><li>ogniwo, bez ściskania</li><li>zasięg Wi‑Fi i temperatura w zamkniętej obudowie</li></ul></div></div>
 </div></section>
 
 <div class="in two">
@@ -125,11 +143,11 @@ footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px}
 <dt>Tylko europejskie sklepy</dt><dd>Przez to odpadł DAC InnoMaker Mini.</dd>
 </dl></section>
 <section id="otwarte"><h2>Otwarte sprawy</h2><dl>
-<dt>Ogniwo do cienkiej wersji</dt><dd>Pasujące są wyprzedane. Prototyp i grubsza wersja ruszają na 2600 mAh z Botlandu.</dd>
+<dt>Wyłącznik</dt><dd>Nie jest jeszcze wybrany. Jest na niego miejsce po prawej, pod Raspberry Pi.</dd>
 <dt>Złącze ogniwa</dt><dd>Ma raster 2,54 mm, a ładowarka JST-PH. Potrzebna jest przejściówka i sprawdzenie biegunów miernikiem.</dd>
 <dt>Start z baterii</dt><dd>Przetwornica może się wyłączyć przy nagłym poborze. To pierwszy test prototypu.</dd>
 <dt>DAC z płytki dla Pico</dt><dd>Trzeba go połączyć z Pi Zero przewodami i sprawdzić sterownik.</dd>
-<dt>Grubość 17 mm</dt><dd>Nieznana jest jeszcze wysokość ekranu i DAC-a po usunięciu złączy.</dd>
+<dt>Grubość 17 mm</dt><dd>Wymaga wylutowania listew z DAC-a, złącza z ekranu i zacisku z ładowarki.</dd>
 <dt>AirPods Pro 2 z Linuksem</dt><dd>Zdarzają się zgłoszenia braku dźwięku, więc potrzebny jest test.</dd>
 </dl></section>
 </div>
@@ -144,5 +162,19 @@ $('down').addEventListener('click',()=>go(1));
 document.querySelectorAll('.buy input').forEach(e=>{try{e.checked=localStorage.getItem(e.id)==='1'}catch{}
 e.addEventListener('change',()=>{try{localStorage.setItem(e.id,e.checked?'1':'')}catch{}})});
 $('ok').addEventListener('click',()=>document.querySelector(a[n].getAttribute('href')).scrollIntoView());
+// model 3D ładuje się dopiero blisko ekranu; gdy się nie uda, zostaje obrazek
+const load=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
+const near=new IntersectionObserver(async es=>{
+if(!es.some(e=>e.isIntersecting))return;near.disconnect();
+try{
+const [d]=await Promise.all([fetch('obudowa.json').then(r=>r.json()),load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'),load('obudowa.js')]);
+$('model').hidden=false;const set=showCase($('model'),d,'ekran.png');$('still').hidden=true;$('ctl').hidden=false;
+let open=1;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const kind=k=>{set({kind:k});for(const x of ['thin','deep'])$('m-'+x).setAttribute('aria-pressed',x===k)};
+$('m-thin').onclick=()=>kind('thin');$('m-deep').onclick=()=>kind('deep');
+$('m-open').onclick=()=>{const a=open,b=open=1-open,t0=performance.now();$('m-open').textContent=b?'Złóż':'Rozłóż';
+const step=t=>{const q=calm?1:Math.min(1,(t-t0)/450);set({open:a+(b-a)*q*q*(3-2*q)});if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+}catch(e){$('model').hidden=true;$('still').hidden=false}
+},{rootMargin:'400px'});near.observe($('obudowa'));
 }</script>
 </body></html>

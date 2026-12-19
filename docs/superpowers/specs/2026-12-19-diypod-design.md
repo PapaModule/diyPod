@@ -38,25 +38,20 @@ Użytkownik chce obu wersji **[U]**. Powstaje jeden komplet elektroniki, wspóln
 
 | | Cienka | Grubsza |
 |---|---|---|
-| Grubość | ok. 17 mm [?] | ok. 23 mm [?] |
-| Ogniwo | 2000–2500 mAh obok elektroniki | 2600 mAh w osobnej warstwie |
-| Granie (szacunek) | 2,5–5 h | 3,5–5 h |
-| Front | ok. 75 × 115 mm | ok. 75 × 115 mm |
+| Grubość | ok. 17 mm [?] | ok. 24 mm [?] |
+| Ogniwo | 2600 mAh obok elektroniki | 4000 mAh w osobnej warstwie |
+| Granie (szacunek) | 3,5–5 h | 5–8 h |
+| Front | 80 × 125 mm | 80 × 125 mm |
 
 Czas pracy liczony przy założeniu 68–81% użytecznej energii ogniwa i średnim poborze 1,5–2 W. Trzeba go zmierzyć na prototypie.
 
-Układ cienkiej wersji (przekrój wzdłuż, 115 mm):
+**Układ** (wstępny model w `hardware/case/`, rzuty w `dashboard/uklad.svg`): z przodu ekran i pod nim kółko. Za nimi w jednej warstwie po lewej ogniwo 90 × 42 mm, po prawej Pi pionowo z kartą do góry, a na dole DAC i ładowarka z gniazdami w dół. W grubszej wersji elektronika zostaje na miejscu, a ogniwo 80 × 50 × 8 mm leży za Pi. Nigdy nie są podłączone dwa ogniwa naraz.
 
-```
-przód │ ekran 43 mm        │ kółko 34 mm │
-tył   │ Pi 30 mm │ DAC 29 mm │ ogniwo 50 mm │
-```
+Szerokość wymusza płytka ekranu (70,5 mm, obraz 2 mm od jej środka), a długość ogniwo i DAC. Pierwotne 75 × 115 mm nie mieściło ekranu z obrazem na środku.
 
-Pi i DAC leżą **obok siebie w jednej warstwie**, połączone krótkimi przewodami. Nie są nałożone na siebie przez złącze 40-pinowe, bo taki stos nie zmieści się w 17 mm. Piny złącza w Pi Zero 2 WH trzeba w wersji końcowej skrócić.
+**Budżet grubości** cienkiej: lico 1,5 + ekran lub kółko 6,5 + elektronika lub ogniwo z luzem 7,5 + plecy 1,5 = 17 mm. Wymaga wylutowania listew z DAC-a, złącza z ekranu i zacisku z ładowarki. Wysokości części to szacunki; potwierdzamy je pomiarem. **[?]**
 
-W grubszej wersji elektronika zostaje na miejscu, a ogniwo 81 × 50 × 5,7 mm leży pod nią. Nigdy nie są podłączone dwa ogniwa naraz.
-
-Budżet grubości wersji cienkiej: ścianka 1,5 + ekran lub kółko 7 + elektronika 7 + ścianka 1,5 = 17 mm. To cel, nie wymiar do druku: wysokość ekranu jest nieznana, a DAC ma 11 mm ze złączami, które trzeba wylutować. Grubość potwierdzamy pomiarem prawdziwych części. **[?]**
+Tył jest pokrywą z ogniwem na cztery śruby M2. Wyłącznik nie jest jeszcze wybrany, miejsce jest po prawej pod Pi. **[P]**
 
 ## Sprzęt
 
@@ -71,12 +66,13 @@ Budżet grubości wersji cienkiej: ścianka 1,5 + ekran lub kółko 7 + elektron
 | Ładowarka | Adafruit bq25185 z wyjściem 5 V / 1 A (6106) | BerryBase, 8,90 €, 32 szt. |
 | Ogniwo, cienka | 2000 mAh, 60 × 40 × 6,4 mm (EREMIT 654060) | brak na stanie; EREMIT nie wysyła do osób prywatnych w Polsce |
 | Ogniwo, cienka | 2500 mAh, 60,5 × 50 × 7,8 mm (LP-785060) | BerryBase, 7,70 €, chwilowo brak |
-| Ogniwo, prototyp i grubsza | 2600 mAh, 90 × 42 × 6,5 mm, PCM, złącze 2,54 mm (Akyga) | Botland, 33,90 zł, dostępne |
-| Ogniwo, grubsza, zamiennik | 3000 mAh, 81 × 50 × 5,7 mm (Soldered) | BerryBase, 12,00 €, chwilowo brak |
+| Ogniwo, prototyp i cienka | 2600 mAh, 90 × 42 × 6,5 mm, PCM, złącze 2,54 mm (Akyga) | Botland, 33,90 zł, dostępne |
+| Ogniwo, grubsza | 4000 mAh, 80 × 50 × 8 mm (Akyga) | Botland, 39,90 zł, wysyłka ok. 28.12 |
+| Ogniwo, zamiennik | 3000 mAh, 81 × 50 × 5,7 mm (Soldered) | BerryBase, 12,00 €, chwilowo brak |
 
 Koszt: ok. 440 zł z ogniwem i wysyłką, bez karty i obudowy. BerryBase wysyła do krajów UE za 9,90 € ([warunki](https://www.berrybase.de/en/footer/information/payment-dispatch/)). Pełna lista zakupów jest w `dashboard/index.html`, a połączenia w `hardware/wiring.md`.
 
-**Ogniwo.** Na prototyp i do grubszej wersji bierzemy 2600 mAh z Botlandu: ok. 3,5–5 h grania i ok. 23 mm grubości (szacunek). Złącze nie pasuje do ładowarki, więc potrzebna jest przejściówka. Ogniwo do cienkiej wersji nadal jest niedostępne. Dla ogniwa 3000 mAh sklep podaje 81,1 × 49,8 × 5,7 mm, a karta producenta maks. 62,5 × 50,5 × 7,55 mm. Kieszeń na ogniwo projektujemy dopiero po zmierzeniu kupionego egzemplarza.
+**Ogniwo.** Na prototyp i do cienkiej wersji bierzemy 2600 mAh z Botlandu, do grubszej później 4000 mAh. Złącze nie pasuje do ładowarki, więc potrzebna jest przejściówka. Dla ogniwa 3000 mAh sklep podaje 81,1 × 49,8 × 5,7 mm, a karta producenta maks. 62,5 × 50,5 × 7,55 mm. Kieszeń na ogniwo projektujemy dopiero po zmierzeniu kupionego egzemplarza.
 
 **DAC.** Pico Audio Pack ma wzmacniacz słuchawkowy, gniazdo 3,5 mm i nie ma RCA. Jest zrobiony pod Raspberry Pi Pico, więc łączymy go z Pi Zero przewodami (I²S, 5 V na VSYS, masa). Wyciszenie jest aktywne stanem niskim i ma podciąganie na płytce, więc domyślnie zostaje niepodłączone. Sterownik `hifiberry-dac` powinien pasować, bo układ nie wymaga konfiguracji przez I²C; sprawdzamy to na prototypie. **[?]** Głośność reguluje MPD.
 
@@ -160,5 +156,7 @@ Biblioteka do rysowania ekranu, wygląd menu, sposób montażu partycji tylko do
 - AAC w Debianie: [tookmund.com](https://tookmund.com/2024/02/aac-and-debian)
 
 ## Recenzje
+
+Wstępną obudowę Codex ocenił dwa razy, 19.12.2026: dodane mocowanie ekranu, prowadzenie na całym obwodzie, cztery śruby zamiast dwóch oraz testy wsuwania części. Te testy wykryły, że tył zahaczał o gniazda przy zamykaniu. Otwarte: próba śrub M2 w plastiku, zasięg anteny obok ogniwa i temperatura.
 
 Codex ocenił projekt dwa razy, a plan wykonania z nowym DAC-em raz, 19.12.2026. Po drugiej recenzji: zmieniony DAC, opisany układ Pi i DAC obok siebie, ostrożniejszy zapis o 17 mm, rozbieżność wymiarów ogniwa, miejsce zapisu ustawień, szersze testy zasilania. Po trzeciej: zasilanie i wyciszenie DAC-a według schematu Pimoroni, pełna konfiguracja ekranu, testy baterii niezależne od reszty.

@@ -1,0 +1,240 @@
+from diypod.fake import DEMO, FakePlayer, FakeSystem
+from diypod.menu import BtDevice, Event, ListView, Menu, MessageView, NowView
+
+
+def make(tracks=DEMO, clock=None):
+    p, s = FakePlayer(tracks), FakeSystem()
+    return p, s, Menu(p, s, clock=clock or (lambda: 0.0))
+
+
+def go(m, row):
+    """Z menu głównego wejdź do wiersza o podanym numerze."""
+    for _ in range(row):
+        m.handle(Event.CW)
+    m.handle(Event.SELECT)
+
+
+def test_main_menu_rows():
+    _, _, m = make()
+    assert m.view().rows == ("Artyści", "Albumy", "Utwory", "Teraz odtwarzane", "Bluetooth", "Importuj", "Wyłącz")
+
+
+def test_wheel_stops_at_both_ends():
+    _, _, m = make()
+    m.handle(Event.CCW)
+    assert m.view().selected == 0
+    for _ in range(50):
+        m.handle(Event.CW)
+    assert m.view().selected == 6
+
+
+def test_play_album_by_wheel_only():
+    p, _, m = make()
+    for _ in range(4):
+        m.handle(Event.SELECT)
+    assert p.calls[-1][0] == "play"
+    assert isinstance(m.view(), NowView)
+
+
+def test_playing_starts_at_selected_track_and_keeps_the_rest_queued():
+    p, _, m = make()
+    m.handle(Event.CW)
+    m.handle(Event.SELECT)
+    m.handle(Event.SELECT)
+    album_rows = m.view().rows
+    m.handle(Event.CW)
+    m.handle(Event.SELECT)
+    name, tracks, start = p.calls[-1]
+    assert (name, start, len(tracks)) == ("play", 1, len(album_rows))
+
+
+def test_back_restores_previous_selection():
+    _, _, m = make()
+    m.handle(Event.CW)
+    m.handle(Event.SELECT)
+    m.handle(Event.BACK)
+    assert m.view().selected == 1
+
+
+def test_back_on_main_menu_stays():
+    _, _, m = make()
+    m.handle(Event.BACK)
+    assert m.view().title == "diyPod"
+
+
+def test_wheel_changes_volume_when_playing():
+    p, _, m = make()
+    for _ in range(4):
+        m.handle(Event.SELECT)
+    m.handle(Event.CW)
+    assert p.calls[-1] == ("change_volume", 2)
+    m.handle(Event.CCW)
+    assert p.calls[-1] == ("change_volume", -2)
+
+
+def test_transport_keys_work_from_any_list():
+    p, _, m = make()
+    for e, call in ((Event.NEXT, "next"), (Event.PREV, "prev"), (Event.PLAY, "toggle")):
+        m.handle(e)
+        assert p.calls[-1] == (call,)
+
+
+def test_now_playing_when_nothing_plays():
+    _, _, m = make()
+    go(m, 3)
+    assert m.view() == MessageView("Nic nie gra")
+
+
+def test_empty_library():
+    _, _, m = make([])
+    m.handle(Event.SELECT)
+    assert m.view() == MessageView("Brak muzyki")
+    for e in Event:
+        m.handle(e)
+
+
+def test_player_down_then_back():
+    p, _, m = make()
+    p.down = True
+    m.handle(Event.SELECT)
+    assert m.view() == MessageView("Czekam na odtwarzacz")
+    p.down = False
+    m.tick()
+    assert isinstance(m.view(), ListView)
+
+
+def test_player_dying_during_playback_recovers_to_now_playing():
+    p, _, m = make()
+    for _ in range(4):
+        m.handle(Event.SELECT)
+    p.down = True
+    m.tick()
+    m.tick()
+    assert m.view() == MessageView("Czekam na odtwarzacz")
+    p.down = False
+    m.tick()
+    assert isinstance(m.view(), NowView)
+
+
+def test_poweroff_works_when_player_is_down():
+    p, s, m = make()
+    p.down = True
+    go(m, 6)
+    assert s.calls[-1] == ("poweroff",)
+
+
+def connect_headphones(m):
+    go(m, 4)
+    m.handle(Event.CW)
+    m.handle(Event.SELECT)
+
+
+def test_bluetooth_connect_switches_output():
+    p, s, m = make()
+    connect_headphones(m)
+    assert s.calls[-1] == ("bt_connect", s.devices[0].mac)
+    assert p.calls[-1] == ("set_output", "Bluetooth")
+
+
+def test_cable_can_be_chosen_again():
+    p, _, m = make()
+    connect_headphones(m)
+    m.handle(Event.CCW)
+    m.handle(Event.SELECT)
+    assert p.calls[-1] == ("set_output", "DAC")
+
+
+def test_failed_bluetooth_connection_keeps_dac():
+    p, s, m = make()
+    s.connect_ok = False
+    connect_headphones(m)
+    assert m.view() == MessageView("Nie udało się połączyć")
+    assert ("set_output", "Bluetooth") not in p.calls
+
+
+def test_bluetooth_lost_pauses_and_returns_to_dac():
+    p, s, m = make()
+    m.tick()
+    connect_headphones(m)
+    d = s.devices[0]
+    s.devices = [BtDevice(d.mac, d.name, False)]
+    m.tick()
+    assert p.calls[-2:] == [("pause",), ("set_output", "DAC")]
+    n = len(p.calls)
+    m.tick()
+    assert len(p.calls) == n
+
+
+def test_first_tick_selects_dac_once():
+    p, _, m = make()
+    m.tick()
+    m.tick()
+    assert p.calls == [("set_output", "DAC")]
+
+
+def test_import_locks_menu_until_back():
+    p, s, m = make()
+    go(m, 5)
+    assert p.calls[-1] == ("pause",)
+    assert s.calls[-1] == ("import_start",)
+    assert m.view() == MessageView("Tryb importu")
+    n = len(p.calls)
+    for e in (Event.CW, Event.SELECT, Event.PLAY, Event.NEXT):
+        m.handle(e)
+    assert m.view() == MessageView("Tryb importu") and len(p.calls) == n
+    m.handle(Event.BACK)
+    assert s.calls[-1] == ("import_stop",)
+    assert p.calls[-1] == ("update_library",)
+    assert isinstance(m.view(), ListView)
+
+
+def test_failed_import_stop_stays_in_import():
+    p, s, m = make()
+    go(m, 5)
+    s.fail = True
+    m.handle(Event.BACK)
+    assert m.view() == MessageView("Import jeszcze trwa")
+    assert ("update_library",) not in p.calls
+    s.fail = False
+    m.handle(Event.BACK)
+    assert isinstance(m.view(), ListView)
+
+
+def test_failed_import_start_returns_to_menu():
+    _, s, m = make()
+    s.fail = True
+    go(m, 5)
+    assert m.view() == MessageView("Nie udało się włączyć importu")
+    m.handle(Event.BACK)
+    assert isinstance(m.view(), ListView)
+
+
+def test_screen_sleeps_and_first_event_only_wakes():
+    t = [0.0]
+    _, _, m = make(clock=lambda: t[0])
+    t[0] = 15.1
+    m.tick()
+    assert not m.awake
+    m.handle(Event.CW)
+    assert m.awake and m.view().selected == 0
+    m.handle(Event.CW)
+    assert m.view().selected == 1
+
+
+def test_screen_stays_on_during_import():
+    t = [0.0]
+    _, _, m = make(clock=lambda: t[0])
+    go(m, 5)
+    t[0] = 600.0
+    m.tick()
+    assert m.awake
+
+
+def test_poweroff_pauses_first():
+    p, s, m = make()
+    go(m, 6)
+    assert p.calls[-1] == ("pause",)
+    assert s.calls[-1] == ("poweroff",)
+    assert m.view() == MessageView("Wyłączanie…")
+    m.handle(Event.BACK)
+    assert m.view() == MessageView("Wyłączanie…")

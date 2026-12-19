@@ -1,0 +1,332 @@
+"""Menu sterowane kółkiem: zdarzenie wchodzi, widok wychodzi. Nic tu nie wie o sprzęcie."""
+import time
+from dataclasses import dataclass
+from enum import Enum, auto
+from typing import Callable, Protocol
+
+SLEEP_AFTER = 15.0
+VOLUME_STEP = 2
+
+
+class Event(Enum):
+    CW = auto()
+    CCW = auto()
+    SELECT = auto()
+    BACK = auto()
+    NEXT = auto()
+    PREV = auto()
+    PLAY = auto()
+
+
+class PlayerUnavailable(Exception):
+    """MPD nie odpowiada."""
+
+
+class SystemFailed(Exception):
+    """Polecenie systemowe się nie powiodło."""
+
+
+@dataclass(frozen=True)
+class Track:
+    uri: str
+    title: str
+    artist: str
+    album: str
+
+
+@dataclass(frozen=True)
+class Album:
+    name: str
+    artist: str
+
+
+@dataclass(frozen=True)
+class Now:
+    track: Track
+    elapsed: float
+    duration: float
+    playing: bool
+    volume: int
+
+
+@dataclass(frozen=True)
+class BtDevice:
+    mac: str
+    name: str
+    connected: bool
+
+
+class Player(Protocol):
+    def artists(self) -> list[str]: ...
+    def albums(self, artist: str | None = None) -> list[Album]: ...
+    def tracks(self, album: Album | None = None) -> list[Track]: ...
+    def play(self, tracks: list[Track], start: int) -> None: ...
+    def toggle(self) -> None: ...
+    def pause(self) -> None: ...
+    def next(self) -> None: ...
+    def prev(self) -> None: ...
+    def change_volume(self, delta: int) -> None: ...
+    def now(self) -> Now | None: ...
+    def set_output(self, name: str) -> None: ...
+    def update_library(self) -> None: ...
+
+
+class System(Protocol):
+    def bt_devices(self) -> list[BtDevice]: ...
+    def bt_connect(self, mac: str) -> bool: ...
+    def import_start(self) -> None: ...
+    def import_stop(self) -> None: ...
+    def poweroff(self) -> None: ...
+
+
+@dataclass(frozen=True)
+class ListView:
+    title: str
+    rows: tuple[str, ...]
+    selected: int
+
+
+@dataclass(frozen=True)
+class NowView:
+    now: Now
+    output: str
+
+
+@dataclass(frozen=True)
+class MessageView:
+    text: str
+
+
+class _List:
+    def __init__(self, title: str, items: list[tuple[str, Callable[[], None]]], empty: str = "Brak muzyki"):
+        self.title = title
+        self.rows = tuple(label for label, _ in items)
+        self.actions = [action for _, action in items]
+        self.empty = empty
+        self.selected = 0
+
+
+class _Now:
+    pass
+
+
+class _Message:
+    def __init__(self, text: str):
+        self.text = text
+
+
+class _Waiting(_Message):
+    """Znika sam, gdy odtwarzacz znów odpowiada."""
+
+
+class _Import(_Message):
+    """Zostaje do udanego zakończenia importu."""
+
+
+class _Off(_Message):
+    """System się zamyka, klawisze już nie działają."""
+
+
+class Menu:
+    def __init__(self, player: Player, system: System, clock: Callable[[], float] = time.monotonic):
+        self._player = player
+        self._system = system
+        self._clock = clock
+        self._last_event = clock()
+        self.awake = True
+        self._now: Now | None = None
+        self._output: str | None = None  # None: jeszcze nieustawione, MPD pamięta stan sprzed restartu
+        self._bt_mac: str | None = None
+        self._stack: list = [_List("diyPod", [
+            ("Artyści", self._artists),
+            ("Albumy", self._all_albums),
+            ("Utwory", self._all_tracks),
+            ("Teraz odtwarzane", self._show_now),
+            ("Bluetooth", self._bluetooth),
+            ("Importuj", self._import),
+            ("Wyłącz", self._poweroff),
+        ])]
+
+    # --- wejście i wyjście ---
+
+    def handle(self, event: Event) -> None:
+        self._last_event = self._clock()
+        if not self.awake:
+            self.awake = True
+            return
+        try:
+            self._dispatch(event)
+        except PlayerUnavailable:
+            self._wait_for_player()
+
+    def tick(self) -> None:
+        if isinstance(self._top, _Import):
+            return
+        if self._clock() - self._last_event >= SLEEP_AFTER:
+            self.awake = False
+        try:
+            self._now = self._player.now()
+            if self._output is None:
+                self._set_output("DAC")
+            self._check_headphones()
+        except PlayerUnavailable:
+            if isinstance(self._top, _Now):
+                self._wait_for_player()
+            return
+        if isinstance(self._top, _Waiting):
+            self._stack.pop()
+
+    def view(self) -> ListView | NowView | MessageView:
+        top = self._top
+        if isinstance(top, _Message):
+            return MessageView(top.text)
+        if isinstance(top, _Now):
+            return NowView(self._now, self._output or "DAC") if self._now else MessageView("Nic nie gra")
+        if not top.rows:
+            return MessageView(top.empty)
+        return ListView(top.title, top.rows, top.selected)
+
+    # --- zdarzenia ---
+
+    @property
+    def _top(self):
+        return self._stack[-1]
+
+    def _dispatch(self, event: Event) -> None:
+        top = self._top
+        if isinstance(top, _Off):
+            return
+        if isinstance(top, _Import):
+            if event is Event.BACK:
+                self._finish_import()
+            return
+        if event is Event.BACK:
+            if len(self._stack) > 1:
+                self._stack.pop()
+        elif event in (Event.NEXT, Event.PREV, Event.PLAY):
+            {Event.NEXT: self._player.next, Event.PREV: self._player.prev, Event.PLAY: self._player.toggle}[event]()
+            self._now = self._player.now()
+        elif isinstance(top, _Now) and event in (Event.CW, Event.CCW):
+            self._player.change_volume(VOLUME_STEP if event is Event.CW else -VOLUME_STEP)
+            self._now = self._player.now()
+        elif isinstance(top, _List) and top.rows:
+            if event is Event.SELECT:
+                top.actions[top.selected]()
+            else:
+                step = 1 if event is Event.CW else -1
+                top.selected = min(max(top.selected + step, 0), len(top.rows) - 1)
+
+    def _wait_for_player(self) -> None:
+        if not isinstance(self._top, _Waiting):
+            self._stack.append(_Waiting("Czekam na odtwarzacz"))
+
+    # --- muzyka ---
+
+    def _artists(self) -> None:
+        self._stack.append(_List("Artyści", [(a, lambda a=a: self._albums_of(a)) for a in self._player.artists()]))
+
+    def _albums_of(self, artist: str) -> None:
+        albums = self._player.albums(artist)
+        self._stack.append(_List(artist, [(a.name, lambda a=a: self._album(a)) for a in albums]))
+
+    def _all_albums(self) -> None:
+        albums = self._player.albums()
+        self._stack.append(_List("Albumy", [(f"{a.name} – {a.artist}", lambda a=a: self._album(a)) for a in albums]))
+
+    def _album(self, album: Album) -> None:
+        self._push_tracks(album.name, self._player.tracks(album), lambda t: t.title)
+
+    def _all_tracks(self) -> None:
+        self._push_tracks("Utwory", self._player.tracks(), lambda t: f"{t.title} – {t.artist}")
+
+    def _push_tracks(self, title: str, tracks: list[Track], label: Callable[[Track], str]) -> None:
+        self._stack.append(_List(title, [(label(t), lambda i=i: self._play(tracks, i)) for i, t in enumerate(tracks)]))
+
+    def _play(self, tracks: list[Track], start: int) -> None:
+        self._player.play(tracks, start)
+        self._show_now()
+
+    def _show_now(self) -> None:
+        self._now = self._player.now()
+        self._stack.append(_Now())
+
+    # --- wyjście dźwięku ---
+
+    def _bluetooth(self, selected: int = 0) -> None:
+        try:
+            devices = self._system.bt_devices()
+        except SystemFailed:
+            self._stack.append(_Message("Bluetooth nie działa"))
+            return
+        mark = lambda on: "✓ " if on else ""
+        items = [(mark(self._bt_mac is None) + "Kabel", self._use_cable)]
+        items += [(mark(d.mac == self._bt_mac) + d.name, lambda d=d: self._use_headphones(d)) for d in devices]
+        screen = _List("Bluetooth", items)
+        screen.selected = min(selected, len(items) - 1)
+        self._stack.append(screen)
+
+    def _refresh_bluetooth(self) -> None:
+        self._bluetooth(self._stack.pop().selected)
+
+    def _use_cable(self) -> None:
+        self._set_output("DAC")
+        self._refresh_bluetooth()
+
+    def _use_headphones(self, device: BtDevice) -> None:
+        # shortcut: łączenie blokuje ekran na czas próby, przenieść do wątku, jeśli na urządzeniu to przeszkadza
+        if not self._system.bt_connect(device.mac):
+            self._stack.append(_Message("Nie udało się połączyć"))
+            return
+        self._set_output("Bluetooth")
+        self._bt_mac = device.mac
+        self._refresh_bluetooth()
+
+    def _set_output(self, name: str) -> None:
+        self._player.set_output(name)
+        self._output = name
+        if name == "DAC":
+            self._bt_mac = None
+
+    def _check_headphones(self) -> None:
+        if self._bt_mac is None:
+            return
+        try:
+            connected = any(d.mac == self._bt_mac and d.connected for d in self._system.bt_devices())
+        except SystemFailed:
+            connected = False
+        if not connected:
+            self._player.pause()  # najpierw pauza, żeby muzyka nie ruszyła sama po kablu
+            self._set_output("DAC")
+            self._now = self._player.now()
+
+    # --- system ---
+
+    def _import(self) -> None:
+        self._player.pause()
+        try:
+            self._system.import_start()
+        except SystemFailed:
+            self._stack.append(_Message("Nie udało się włączyć importu"))
+            return
+        self._stack.append(_Import("Tryb importu"))
+
+    def _finish_import(self) -> None:
+        try:
+            self._system.import_stop()
+        except SystemFailed:
+            self._top.text = "Import jeszcze trwa"
+            return
+        self._stack.pop()
+        self._player.update_library()
+
+    def _poweroff(self) -> None:
+        try:
+            self._player.pause()
+        except PlayerUnavailable:
+            pass  # bez MPD i tak trzeba móc wyłączyć urządzenie
+        try:
+            self._system.poweroff()
+        except SystemFailed:
+            self._stack.append(_Message("Nie udało się wyłączyć"))
+            return
+        self._stack.append(_Off("Wyłączanie…"))

@@ -31,9 +31,9 @@ def find_inputs() -> list[str]:
 
 def find_framebuffer(root: Path = Path("/sys/class/graphics")) -> str:
     for name in sorted(Path(root).glob("fb*/name")):
-        if "ili9341" in name.read_text():
+        if any(driver in name.read_text() for driver in ("ili9341", "st7789v")):  # ekran 2,4″ albo 2″
             return f"/dev/{name.parent.name}"
-    raise FileNotFoundError("Brak ekranu ili9341, sprawdź dtoverlay w config.txt")
+    raise FileNotFoundError("Brak ekranu ili9341 ani st7789v, sprawdź dtoverlay w config.txt")
 
 
 def to_rgb565(img: Image.Image) -> bytes:

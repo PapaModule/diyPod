@@ -50,6 +50,13 @@ def test_framebuffer_found_by_driver_name(tmp_path):
     assert find_framebuffer(tmp_path) == "/dev/fb1"
 
 
+def test_framebuffer_of_2_inch_screen(tmp_path):
+    for fb, name in (("fb0", "vc4drmfb"), ("fb1", "fb_st7789v")):
+        (tmp_path / fb).mkdir()
+        (tmp_path / fb / "name").write_text(name + "\n")
+    assert find_framebuffer(tmp_path) == "/dev/fb1"
+
+
 def screen(tmp_path):
     (tmp_path / "fb").touch()
     (tmp_path / "bl_power").write_text("0")

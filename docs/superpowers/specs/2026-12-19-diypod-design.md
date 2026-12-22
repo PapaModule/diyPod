@@ -89,7 +89,7 @@ Przydział omija piny obu DAC-ów, więc przewody ekranu i kółka zostają bez 
 | Wyciszenie | 6 (Pico Audio Pack, opcjonalnie) albo 27 (DAC Pro) |
 | Ekran SPI | CS 8, MOSI 10, SCLK 11, DC 25, reset 24, podświetlenie 13 |
 | Kółko | enkoder 5 i 12, środek 16, kierunki 4, 17, 22, 23 |
-| Wolne | 7, 9, 14, 15, 26 |
+| Wolne | 14, 15, 26; 7 i 9 dopiero po nakładce `spi0-1cs,no_miso`, bo domyślnie zajmuje je SPI ekranu |
 
 Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i reset są przeniesione. COMA i COMB kółka idą do masy, wejścia mają podciąganie wewnętrzne.
 

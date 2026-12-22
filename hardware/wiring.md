@@ -62,4 +62,4 @@ Oba mają te same wyprowadzenia i rozdzielczość. Różni się sterownik: 2,4�
 
 Które SW1–SW5 to który kierunek, sprawdź miernikiem. Podciąganie włącza Raspberry Pi.
 
-Zajęte piny się nie powtarzają. Wolne BCM: 7, 9, 14, 15, 20, 26, 27.
+Zajęte piny się nie powtarzają. Wolne BCM: 14, 15, 26 i 27 (27 tylko przy Pico Audio Pack, bo DAC Pro wycisza nim dźwięk). Piny 7 i 9 domyślnie zajmuje SPI ekranu, a zwalnia je nakładka `dtoverlay=spi0-1cs,no_miso`. Pin 20 zajmuje I²S.

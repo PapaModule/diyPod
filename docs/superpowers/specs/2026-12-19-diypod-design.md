@@ -98,7 +98,7 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 - USB-C → bq25185 → 5 V → Pi. Odtwarzanie działa podczas ładowania.
 - Przetwornica może się wyłączyć, gdy obciążenie ponad 200 mA pojawi się nagle. Dlatego zimny start z baterii jest pierwszym testem prototypu. Jeśli nie przejdzie, zmieniamy przetwornicę przed projektem obudowy.
 - Wyłączanie: system zamyka się sam, a dopiero potem odcinane jest zasilanie. Sposób odcięcia dobieramy na prototypie: wejście enable przetwornicy albo suwak.
-- Ekran gaśnie po 15 s bez ruchu, a Wi‑Fi działa tylko podczas importu. Pierwszy ruch kółka tylko budzi ekran. **[P]**
+- Ekran gaśnie po 15 s bez ruchu, a Wi‑Fi działa tylko podczas importu. Ekran budzi tylko przycisk, a pierwsze naciśnięcie nic poza tym nie robi. Obrót kółka przy zgaszonym ekranie jest pomijany, żeby w kieszeni nie zmieniała się głośność. **[P]**
 - Ogniwo musi mieć zabezpieczenie przed zwarciem, przeładowaniem i nadmiernym rozładowaniem. Przed podłączeniem sprawdzamy polaryzację wtyczki miernikiem.
 - W obudowie ogniwo ma zapas miejsca na puchnięcie i nie dotyka ostrych krawędzi ani końcówek lutów.
 

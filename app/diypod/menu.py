@@ -198,24 +198,29 @@ class Menu:
 
     # --- wejście i wyjście ---
 
-    def handle(self, event: Event) -> None:
+    def handle(self, event: Event, at: float | None = None) -> None:
+        """`at`: czas zdarzenia z jądra, bo pętla mogła odebrać kilka zdarzeń naraz z opóźnieniem."""
+        now = self._clock() if at is None else at
         if event is Event.BACK_RELEASE:
-            self._check_hold()
+            self._check_hold(now)
             self._back_since = None
             return
-        self._last_event = self._clock()
         if not self.awake:
-            self.awake = True
+            if event not in (Event.CW, Event.CCW):  # w kieszeni obrót kółka nic nie robi, budzi tylko przycisk
+                self._last_event = now
+                self.awake = True
             return
+        self._last_event = now
         if event is Event.BACK:
-            self._back_since = self._clock()
+            self._back_since = now
         try:
-            self._dispatch(event)
+            self._dispatch(event, now)
         except PlayerUnavailable:
             self._wait_for_player()
 
-    def _check_hold(self) -> None:
-        if self._back_since is not None and self._clock() - self._back_since >= HOLD:
+    def _check_hold(self, now: float | None = None) -> None:
+        now = self._clock() if now is None else now
+        if self._back_since is not None and now - self._back_since >= HOLD:
             self._back_since = None
             if not isinstance(self._top, (_Import, _Off)):
                 del self._stack[1:]
@@ -232,6 +237,8 @@ class Menu:
         try:
             self._now = self._player.now()
             if self._output is None:
+                if self._now and self._now.playing:
+                    self._player.pause()  # po restarcie aplikacji muzyka z Bluetooth nie może ruszyć z kabla
                 self._set_output(HEADPHONES)
             self._check_headphones()
             self._load_cover()
@@ -260,7 +267,7 @@ class Menu:
     def _top(self):
         return self._stack[-1]
 
-    def _dispatch(self, event: Event) -> None:
+    def _dispatch(self, event: Event, now: float) -> None:
         top = self._top
         if event not in (Event.CW, Event.CCW):
             self._run, self._letters = 0, False
@@ -276,7 +283,7 @@ class Menu:
         elif event in (Event.NEXT, Event.PREV, Event.PLAY):
             {Event.NEXT: self._player.next, Event.PREV: self._player.prev, Event.PLAY: self._player.toggle}[event]()
             self._now = self._player.now()
-        elif isinstance(top, _Now) and event in (Event.CW, Event.CCW):
+        elif isinstance(top, _Now) and event in (Event.CW, Event.CCW) and self._now:
             output = self._output or HEADPHONES
             level = min(max(self._levels[output] + (VOLUME_STEP if event is Event.CW else -VOLUME_STEP), 0), 100)
             self._player.set_volume(level)
@@ -286,10 +293,10 @@ class Menu:
             if event is Event.SELECT:
                 top.actions[top.selected]()
             else:
-                self._turn(top, 1 if event is Event.CW else -1)
+                self._turn(top, 1 if event is Event.CW else -1, now)
 
-    def _turn(self, top: _List, step: int) -> None:
-        gap, self._turned_at = self._clock() - self._turned_at, self._clock()
+    def _turn(self, top: _List, step: int, now: float) -> None:
+        gap, self._turned_at = now - self._turned_at, now
         if gap >= LETTER_HOLD or not self._letters and (gap > FAST_GAP or step != self._direction):
             self._run, self._letters = 0, False
         self._direction = step

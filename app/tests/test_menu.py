@@ -345,10 +345,30 @@ def test_screen_sleeps_and_first_event_only_wakes():
     t[0] = 15.1
     m.tick()
     assert not m.awake
-    m.handle(Event.CW)
-    assert m.awake and m.view().selected == 0
+    m.handle(Event.SELECT)
+    assert m.awake and m.view().title == "diyPod"
     m.handle(Event.CW)
     assert m.view().selected == 1
+
+
+def test_wheel_in_a_pocket_does_not_wake_or_change_volume():
+    t = [0.0]
+    p, _, m = make(clock=lambda: t[0])
+    for _ in range(4):
+        m.handle(Event.SELECT)
+    t[0] = 20.0
+    m.tick()
+    for _ in range(36):
+        m.handle(Event.CW)
+    assert not m.awake and p.volume == 30
+
+
+def test_wheel_does_not_change_volume_when_nothing_plays():
+    p, _, m = make()
+    go(m, "Teraz odtwarzane")
+    for _ in range(35):
+        m.handle(Event.CW)
+    assert m.view() == MessageView("Nic nie gra") and not any(c[0] == "set_volume" for c in p.calls)
 
 
 def test_screen_stays_on_during_import():
@@ -713,3 +733,29 @@ def test_import_refreshes_the_menu_cover():
     m.handle(Event.BACK)
     rest(m, clock)
     assert len(p.asked) == 2
+
+
+def test_slow_turns_read_late_still_move_row_by_row():
+    m, clock = long_list()
+    start = clock.now
+    clock.now += 3  # pętla stała, zdarzenia przyszły naraz
+    for i in range(12):
+        m.handle(Event.CW, at=start + i * 0.15)
+    assert m.view().rows[m.view().selected].startswith(TITLES[12]) and m.view().letter == ""
+
+
+def test_short_back_read_late_goes_one_screen_up():
+    _, _, m, clock = deep()
+    title, pressed = m.view().title, clock.now
+    clock.now += 0.6
+    m.handle(Event.BACK, at=pressed)
+    m.handle(Event.BACK_RELEASE, at=pressed + 0.1)
+    assert m.view().title not in (title, "diyPod")
+
+
+def test_restart_while_playing_pauses_before_switching_to_cable():
+    p, _, m = make()
+    p.play(DEMO, 0)
+    p.calls.clear()
+    m.tick()
+    assert p.calls[0] == ("pause",) and ("set_output", "DAC") in p.calls

@@ -24,6 +24,6 @@ cd ~/diyPod/app && .venv/bin/python -m diypod.sim
 
 Szybkie kręcenie (albo przytrzymana strzałka) na liście od 20 pozycji skacze po literach.
 
-Ekran gaśnie po 15 s; pierwszy klawisz tylko go budzi.
+Ekran gaśnie po 15 s. Budzi go tylko przycisk (pierwszy tylko budzi), a obrót kółka przy zgaszonym ekranie nic nie robi, żeby w kieszeni nie zmieniała się głośność.
 
 Testy: `.venv/bin/python -m pytest -q`

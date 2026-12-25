@@ -6,7 +6,7 @@ import select
 import time
 from pathlib import Path
 
-from diypod.io_pi import Screen, find_framebuffer, find_inputs, parse_events
+from diypod.io_pi import Screen, find_framebuffer, find_inputs, open_new, parse_timed
 from diypod.menu import LEVELS, Menu, SystemFailed
 from diypod.player_mpd import MpdPlayer
 
@@ -45,8 +45,14 @@ def save_levels(file: Path, levels: dict[str, int]) -> None:
 def run_once(menu, screen, inputs: list[int], last_tick: float, clock=time.monotonic) -> float:
     ready, _, _ = select.select(inputs, [], [], max(0.0, last_tick + TICK - clock()))
     for fd in ready:
-        for event in parse_events(os.read(fd, 4096)):
-            menu.handle(event)
+        try:
+            data = os.read(fd, 4096)
+        except OSError:  # urządzenie zniknęło, np. rozłączone słuchawki
+            inputs.remove(fd)
+            os.close(fd)
+            continue
+        for event, at in parse_timed(data):
+            menu.handle(event, at if abs(at - clock()) < 60 else None)  # czas z innego zegara jest bezużyteczny
     if clock() - last_tick >= TICK:
         menu.tick()
         last_tick = clock()
@@ -57,10 +63,13 @@ def run_once(menu, screen, inputs: list[int], last_tick: float, clock=time.monot
 def main() -> None:
     menu = Menu(MpdPlayer(), NoSystem(), levels=load_levels(LEVELS_FILE), save=lambda levels: save_levels(LEVELS_FILE, levels))
     screen = Screen(find_framebuffer(), glob.glob("/sys/class/backlight/*/bl_power"))
-    inputs = [os.open(path, os.O_RDONLY) for path in find_inputs()]
+    opened: dict[str, int] = {}
     last_tick = 0.0
     while True:
+        open_new(opened, find_inputs())
+        inputs = list(opened.values())
         last_tick = run_once(menu, screen, inputs, last_tick)
+        opened = {path: fd for path, fd in opened.items() if fd in inputs}
 
 
 if __name__ == "__main__":

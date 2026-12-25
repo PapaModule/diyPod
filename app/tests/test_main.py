@@ -70,3 +70,40 @@ def test_broken_levels_file_means_defaults(tmp_path, content):
 
 def test_unwritable_levels_do_not_stop_the_player(tmp_path):
     save_levels(tmp_path / "nie ma" / "glosnosc.json", {"Słuchawki": 24})
+
+
+class Spy:
+    awake = True
+
+    def __init__(self):
+        self.times = []
+
+    def handle(self, event, at=None):
+        self.times.append(at)
+
+    def tick(self):
+        pass
+
+    def view(self):
+        return None
+
+
+def test_kernel_time_is_used_only_when_it_matches_the_clock(pipe):
+    r, w = pipe
+    menu = Spy()
+    os.write(w, packet(EV_REL, 0, 1, sec=99, usec=500000) + packet(EV_REL, 0, 1, sec=1_800_000_000))
+    run_once(menu, Recorder(), [r], last_tick=100.0, clock=lambda: 100.0)
+    assert menu.times == [99.5, None]  # druga to czas zegarowy, gdy jądro nie przyjęło zegara monotonicznego
+
+
+def test_vanished_input_device_is_dropped(pipe, monkeypatch):
+    import errno
+    import diypod.__main__ as main
+    r, w = pipe
+    os.write(w, b"x")
+    def gone(fd, n):
+        raise OSError(errno.ENODEV, "No such device")
+    monkeypatch.setattr(main.os, "read", gone)
+    inputs = [os.dup(r)]  # pętla sama zamyka utracone urządzenie
+    run_once(Menu(FakePlayer(), FakeSystem()), Recorder(), inputs, last_tick=0.0, clock=lambda: 0.0)
+    assert inputs == []

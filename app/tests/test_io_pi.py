@@ -2,14 +2,14 @@ import struct
 
 from PIL import Image
 
-from diypod.io_pi import Screen, find_framebuffer, parse_events, to_rgb565
+from diypod.io_pi import Screen, find_framebuffer, open_new, parse_events, parse_timed, to_rgb565
 from diypod.menu import Event, MessageView
 
 EV_SYN, EV_KEY, EV_REL = 0, 1, 2
 
 
-def packet(kind, code, value):
-    return struct.pack("llHHi", 0, 0, kind, code, value)
+def packet(kind, code, value, sec=0, usec=0):
+    return struct.pack("llHHi", sec, usec, kind, code, value)
 
 
 def test_rgb565():
@@ -88,3 +88,32 @@ def test_backlight_follows_sleep_and_wake(tmp_path):
 def test_only_back_reports_release():
     data = b"".join(packet(EV_KEY, code, 0) for code in (28, 1, 163, 165, 164))
     assert parse_events(data) == [Event.BACK_RELEASE]
+
+
+def test_event_time_comes_from_the_kernel():
+    data = packet(EV_REL, 0, 1, sec=12, usec=500000) + packet(EV_KEY, 28, 1, sec=13)
+    assert parse_timed(data) == [(Event.CW, 12.5), (Event.SELECT, 13.0)]
+
+
+def test_headphone_play_and_pause_keys():
+    assert parse_events(packet(EV_KEY, 200, 1) + packet(EV_KEY, 201, 1)) == [Event.PLAY, Event.PLAY]
+
+
+def test_backlight_without_permission_does_not_stop_the_screen(tmp_path):
+    s = screen(tmp_path)
+    (tmp_path / "bl_power").chmod(0o444)
+    s.update(MessageView("A"), awake=True)
+    s.update(MessageView("A"), awake=False)
+    assert (tmp_path / "fb").stat().st_size == 320 * 240 * 2
+
+
+def test_new_input_devices_are_opened_once(tmp_path):
+    a, b = tmp_path / "event0", tmp_path / "event1"
+    a.touch()
+    opened = {}
+    open_new(opened, [str(a), str(tmp_path / "event9")])
+    assert list(opened) == [str(a)]
+    b.touch()
+    first = opened[str(a)]
+    open_new(opened, [str(a), str(b)])
+    assert list(opened) == [str(a), str(b)] and opened[str(a)] == first

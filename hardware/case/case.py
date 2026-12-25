@@ -50,6 +50,7 @@ def openings(v) -> Part:
     bottom, top = -v.L / 2, v.L / 2
     cut = box((v.USB_X - 5, bottom - 1, p.USB_AXIS - 2.1, v.USB_X + 5, bottom + p.WALL + 0.1, p.USB_AXIS + 2.1))
     cut += box((v.SD_X - 7, top - p.WALL - 0.1, p.SEAM - 1.6, v.SD_X + 7, top + 1, p.SEAM + 1.6))
+    cut += box((v.SD_X - 6, top - 1.4, p.SEAM - 4.5, v.SD_X + 6, top + 1, p.SEAM + 4.5))  # wgłębienie na paznokcie
     for x in v.JACKS.values():
         r = p.JACK_D / 2 + 0.2  # wycięcie otwarte od przodu: DAC wkłada się od strony plexi
         cut += rod(x, bottom, p.JACK_AXIS, 0, 1, r, -1, p.WALL + 2.7)

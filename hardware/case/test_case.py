@@ -180,3 +180,19 @@ def test_halves_close_with_everything_mounted(kind, shift):
     moving = {"tył": BACKS[kind], **{n: PARTS[kind][n] for n in ON_BACK}}
     for (a, pa), (b, pb) in itertools.product(moving.items(), fixed.items()):
         assert overlap(move(pa, 0, shift), pb) < 0.01, (a, b)
+
+
+def test_screws_m2x4_keep_away_from_the_parts(kind):
+    from case import rod
+    v = LAYOUTS[kind]
+    for x, y, dx, dy in v.SCREWS:
+        screw = rod(x, y, p.SCREW_D, dx, dy, 1.0, 0, 4.0)
+        for name, part in PARTS[kind].items():
+            assert screw.distance_to(part) >= 0.5, (name, x, y)
+
+
+def test_card_can_be_pulled_with_a_fingernail(kind):
+    v, top = LAYOUTS[kind], LAYOUTS[kind].L / 2
+    nail = box((v.SD_X - 5, top - 1.2, p.SEAM - 4, v.SD_X + 5, top, p.SEAM + 4))  # paznokcie z obu stron karty
+    for shell in (FRONTS[kind], BACKS[kind]):
+        assert overlap(shell, nail) < 0.01

@@ -196,3 +196,19 @@ def test_card_can_be_pulled_with_a_fingernail(kind):
     nail = box((v.SD_X - 5, top - 1.2, p.SEAM - 4, v.SD_X + 5, top, p.SEAM + 4))  # paznokcie z obu stron karty
     for shell in (FRONTS[kind], BACKS[kind]):
         assert overlap(shell, nail) < 0.01
+
+
+def test_pi_antenna_is_away_from_metal(kind):
+    v, parts = LAYOUTS[kind], PARTS[kind]
+    antenna = box(v.ANTENNA)
+    assert antenna.distance_to(parts["ogniwo"]) >= 10, "antena przy ogniwie"
+    x0, y0, _, x1, y1, _ = v.ANTENNA
+    covered = max(0, min(x1, v.LCD[3]) - max(x0, v.LCD[0])) * max(0, min(y1, v.LCD[4]) - max(y0, v.LCD[1]))
+    assert covered <= 0.25 * (x1 - x0) * (y1 - y0), "antena zasłonięta płytką ekranu"
+
+
+def test_pi_sits_on_pins_through_its_holes(kind):
+    v = LAYOUTS[kind]
+    for x, y in v.PI_HOLES:
+        pin = Location((x, y, -p.PI_PCB_D + 0.5)) * Cylinder(1.0, 0.9)
+        assert overlap(pin, BACKS[kind]) == pytest.approx(pin.volume, rel=0.02), "brak kołka w otworze Pi"

@@ -124,9 +124,9 @@ def back(v) -> Part:
         shell += box((min(a[0], b[0]), min(a[1], b[1]), SEAM_IN + p.FIT, max(a[0], b[0]), max(a[1], b[1]), floor))
         shell -= rod(x, y, p.SCREW_D, dx, dy, 0.85, 0, p.WALL + inner + 1)
     up = (Align.CENTER, Align.CENTER, Align.MIN)
-    for x, y in v.PI_HOLES:
+    for x, y in v.PI_HOLES:  # słupki z kołkiem przez płytkę; koniec kołka stapia się lutownicą
         shell += Location((x, y, -floor - 0.1)) * Cylinder(2.2, floor + 0.1 - p.PI_PCB_D, align=up)
-        shell -= Location((x, y, -p.PI_PCB_D - 3.2)) * Cylinder(0.8, 4, align=up)  # zostaje 0,8 mm pleców
+        shell += Location((x, y, -floor - 0.1)) * Cylinder(1.1, floor + 0.1 - p.PI_D[0] + 0.6, align=up)
     for x, y in v.CHARGER_HOLES:
         shell += Location((x, y, -floor - 0.1)) * Cylinder(2.2, floor + 0.1 - p.CHARGER_D[1], align=up)
         shell += Location((x, y, -floor - 0.1)) * Cylinder(1.1, floor + 0.1 - p.CHARGER_D[1] + 2.4, align=up)
@@ -147,12 +147,16 @@ def components(v) -> dict[str, Part]:
     charger = board(v.CHARGER) + box((v.USB_X - 4.5, y0 - 1, p.USB_AXIS - 1.6, v.USB_X + 4.5, y0 + 7, p.USB_AXIS + 1.6))
     for x, y in v.CHARGER_HOLES:
         charger -= Location((x, y, -d1)) * Cylinder(1.25, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    card = box((v.SD_X - 5.5, v.PI[4] - 5, p.SEAM - 0.5, v.SD_X + 5.5, v.PI[4] + 2.5, p.SEAM + 0.5))
+    card = box((v.SD_X - 5.5, v.PI[4] - 5, p.PI_PCB_D + 0.2, v.SD_X + 5.5, v.PI[4] + 2.5, p.PI_PCB_D + 1.2))
+    pi = board((*v.PI[:2], p.PI_D[0], *v.PI[3:5], p.PI_PCB_D), 3.5) + board((*v.PI[:2], p.PI_PCB_D, *v.PI[3:]), 3.5)
+    for x, y in v.PI_HOLES:  # przy otworach nie ma elementów, a płytka ma otwór na kołek
+        pi -= Location((x, y, -(p.PI_PCB_D + p.PI_D[1]) / 2)) * Cylinder(2.6, p.PI_D[1] - p.PI_PCB_D + 0.01)
+        pi -= Location((x, y, 0)) * Cylinder(1.25, 2 * p.DEPTH)
     wheel = board(v.WHEEL_PCB) + Location((*v.WHEEL, (p.WHEEL_PROUD - 5) / 2)) * Cylinder(p.WHEEL_D / 2, p.WHEEL_H)
     for r in (11.45, 4.05):  # granice pierścienia i środkowego przycisku
         wheel -= Location((*v.WHEEL, p.WHEEL_PROUD)) * (Cylinder(r + 0.2, 0.8) - Cylinder(r - 0.2, 0.8))
     return {"ekran": screen, "kółko": wheel,
-            "Raspberry Pi": board(v.PI, 3.5) + card, "DAC": dac, "ładowarka": charger, "ogniwo": board(v.BATTERY, 1.0)}
+            "Raspberry Pi": pi + card, "DAC": dac, "ładowarka": charger, "ogniwo": board(v.BATTERY, 1.0)}
 
 
 if __name__ == "__main__":

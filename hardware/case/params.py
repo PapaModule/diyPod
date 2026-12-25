@@ -20,7 +20,9 @@ SCREW_D = 10.3
 # SZACUNEK do zmierzenia: wysokości ekranów, Pi, DAC-a bez listew i ładowarki bez zacisku; położenie gniazd DAC-a.
 LCD_D, LCD_PCB_D = (2.3, 8.1), 5.3
 WHEEL_D, WHEEL_PROUD, WHEEL_H = 34.4, 1.0, 6.0
-PI_D, PI_PCB_D = (9.5, 14.5), 14.5     # elementy Pi patrzą na ekran, płytka leży z tyłu
+# Płytka Pi leży od strony ekranu (9,5–10,9 z przyciętymi lutami listwy), elementy patrzą na plecy,
+# dzięki temu krawędź ze złączami i anteną jest przy prawej ściance, a nie przy ogniwie.
+PI_D, PI_PCB_D = (9.5, 14.5), 10.9
 DAC_PCB_D, DAC_LOW, DAC_JACKS = (7.4, 9.0), 5.7, 2.4  # elementy patrzą do przodu; niskie i gniazda
 JACK_D, JACK_OUT, JACK_LONG, JACK_AXIS = 6.0, 4.0, 12.0, 4.9
 CHARGER_D = (9.3, 16.3)                # płytka z tyłu
@@ -59,6 +61,8 @@ def layout(kind: str) -> SimpleNamespace:
     v.PI = (px, py, PI_D[0], px + 30, py + 65, PI_D[1])
     v.PI_HOLES = [(px + x, py + y) for x in (3.5, 26.5) for y in (3.5, 61.5)]
     v.SD_X = px + 16.9
+    # Ścieżka anteny na krawędzi ze złączami, 22,5–35 mm od końca z kartą (zdjęcie płytki); metal ją rozstraja.
+    v.ANTENNA = (px + 26, py + 30, PI_D[0], px + 30, py + 42.5, PI_D[1])
     qx, qy = iw - 0.7 - 19.1, -il + 0.5  # mniej nie można: róg płytki wchodzi w zaokrąglenie
     v.CHARGER = (qx, qy, CHARGER_D[0], qx + 19.1, qy + 29.2, CHARGER_D[1])
     v.CHARGER_HOLES = [(qx + x, qy + y) for x in (2.5, 16.6) for y in (2.54, 26.66)]

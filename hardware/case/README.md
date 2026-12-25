@@ -18,11 +18,11 @@ Kółko wystaje jeszcze o 1 mm.
 2. Ramka: DAC z przylutowanymi przewodami włóż od przodu, elementami do siebie. Gniazda wchodzą w wycięcia w dolnym boku, płytka leży na półce.
 3. Uruchom wszystko na próbę, zanim przykleisz plexi. Odkurz wnętrze: każdy pyłek będzie widać.
 4. Zdejmij z plexi folię od środka i przyklej ją do ramki taśmą 2 mm (grubość 0,2 mm), taką jak do szybek telefonów. Żeby ją zdjąć, podgrzej brzeg najwyżej do 60 °C, przy wyjętym ogniwie. Plexi trzyma też DAC od przodu.
-5. Tył: Pi przykręć do słupków wkrętami M2 × 4. Ładowarkę nasuń na cztery kołki i podklej taśmą; końce kołków można stopić lutownicą.
+5. Tył: Pi połóż elementami do pleców, płytką do ekranu, i nasuń otworami na cztery kołki; końce kołków stop lutownicą. Tak krawędź ze złączami i anteną leży przy prawej ściance, z dala od ogniwa. Ładowarkę nasuń na cztery kołki i podklej taśmą; końce kołków można stopić lutownicą.
 6. Tył: przyklej ogniwo taśmą 0,3 mm. Od strony przodu ma 0,8 mm na puchnięcie i folię, leży powyżej wysokich gniazd DAC-a.
 7. Połącz przewody i złóż całość. Tył wchodzi rantem w ramkę i trzymają go cztery śruby M2 × 4: dwie od dołu, jedna od góry, jedna z prawej. Nie bierz dłuższych: górna śruba kończy się 0,8 mm przed ogniwem, a dłuższa je przebije.
 
-Trzeba wylutować listwy z DAC-a, złącze z tyłu ekranu i zacisk śrubowy z ładowarki oraz skrócić piny Pi i kółka. Przewody do DAC-a wlutuj tak, żeby z tyłu płytki nic nie wystawało ponad 0,3 mm: górny brzeg DAC-a leży nad ogniwem. Między nimi, a także za kółkiem i ekranem, daj cienką folię izolacyjną. W wersji 2″ tył prawego brzegu DAC-a leży 0,3 mm nad elementami ładowarki, więc oklej go tam taśmą kaptonową.
+Trzeba wylutować listwy z DAC-a, złącze z tyłu ekranu i zacisk śrubowy z ładowarki oraz skrócić piny Pi i kółka. Od spodu Pi utnij końcówki pinów listwy tuż przy lutach (najwyżej 0,4 mm), bo ta strona patrzy na płytkę ekranu, i przyklej tam folię izolacyjną. Przewody do DAC-a wlutuj tak, żeby z tyłu płytki nic nie wystawało ponad 0,3 mm: górny brzeg DAC-a leży nad ogniwem. Między nimi, a także za kółkiem i ekranem, daj cienką folię izolacyjną. W wersji 2″ tył prawego brzegu DAC-a leży 0,3 mm nad elementami ładowarki, więc oklej go tam taśmą kaptonową.
 
 ## Plexi
 

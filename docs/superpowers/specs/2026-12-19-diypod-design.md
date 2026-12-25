@@ -45,7 +45,7 @@ Podział na cieńszą i grubszą obudowę został usunięty decyzją użytkownik
 
 Czas pracy liczony przy założeniu 68–81% użytecznej energii ogniwa i średnim poborze 1,5–2 W. Trzeba go zmierzyć na prototypie.
 
-**Układ** (wstępny model w `hardware/case/`, rzuty w `dashboard/uklad.svg`): przód to płyta plexi 2 mm, przez którą widać elektronikę **[U]**. Pod nią, w drukowanej ramce, od góry ekran, kółko i DAC, elementami do przodu i gniazdami w dół. Na drukowanym tyle po prawej Pi pionowo z kartą do góry i pod nim ładowarka z USB‑C w dół, a po lewej ogniwo. Ogniwo kończy się powyżej wysokich gniazd DAC-a. Plexi jest przyklejona taśmą do ramki, bez śrub, żeby nie pękała; nacisk na kółko przejmują ramiona ramki. **[P]**
+**Układ** (wstępny model w `hardware/case/`, rzuty w `dashboard/uklad.svg`): przód to płyta plexi 2 mm, przez którą widać elektronikę **[U]**. Pod nią, w drukowanej ramce, od góry ekran, kółko i DAC, elementami do przodu i gniazdami w dół. Na drukowanym tyle po prawej Pi pionowo z kartą do góry, elementami do pleców, a pod nim ładowarka z USB‑C w dół, a po lewej ogniwo. Ogniwo kończy się powyżej wysokich gniazd DAC-a. Plexi jest przyklejona taśmą do ramki, bez śrub, żeby nie pękała; nacisk na kółko przejmują ramiona ramki. **[P]**
 
 **Budżet grubości:** plexi 2 + taśma 0,2 i luz 0,2 + DAC z gniazdami 6,6 + folia i luz na puchnięcie 1,2 + ogniwo 6,5 + taśma 0,3 + plecy 1,5 = 18,5 mm. Wymaga wylutowania listew z DAC-a, złącza z ekranu i zacisku z ładowarki. Wysokości części to szacunki; potwierdzamy je pomiarem. **[?]**
 
@@ -124,7 +124,7 @@ Domyślne piny ekranu 18 i 27 kolidują z DAC-ami, dlatego podświetlenie i rese
 - Druk 3D u znajomego. **[U]** Pliki STL, STEP i DXF plexi powstają z modelu parametrycznego w repo. Plexi tnie laserem zakład z Europy.
 - Kolejno: papierowy szablon 1:1, próbny wydruk PLA/PETG, wersja końcowa.
 - Każda wersja ma własną płytę plexi, ramkę i tył, z tego samego modelu parametrycznego.
-- Dostęp z zewnątrz: 3,5 mm, USB‑C, karta microSD, wyłącznik. Nad anteną Pi nie ma metalu.
+- Dostęp z zewnątrz: 3,5 mm, USB‑C, karta microSD, wyłącznik. Nad anteną Pi nie ma metalu: Pi leży elementami do pleców, więc krawędź z anteną (między mini HDMI a micro USB) jest przy prawej ściance, ok. 27 mm od ogniwa i prawie poza obrysem ekranu. Zasięg i tak sprawdzamy na prototypie.
 
 ## Etapy i warunki przejścia
 

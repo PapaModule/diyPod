@@ -23,9 +23,11 @@ NOTE = ImageFont.truetype(_FILE, 72)
 def fit(text: str, font, width: int) -> str:
     if font.getlength(text) <= width:
         return text
-    while text and font.getlength(text + "…") > width:
-        text = text[:-1]
-    return text.rstrip() + "…"
+    low, high = 0, len(text)  # połowienie: znak po znaku długie tytuły zacinały kółko
+    while low < high:
+        mid = (low + high + 1) // 2
+        low, high = (mid, high) if font.getlength(text[:mid] + "…") <= width else (low, mid - 1)
+    return text[:low].rstrip() + "…"
 
 
 def wrap(text: str, font, width: int) -> list[str]:

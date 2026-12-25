@@ -122,3 +122,12 @@ def test_letter_is_shown_over_the_list():
     rows = tuple("A" * 30)
     shots = {render(ListView("X", rows, 3, letter=x)).tobytes() for x in ("", "A", "B")}
     assert len(shots) == 3
+
+
+def test_shortened_title_is_as_long_as_fits():
+    text = "Symfonia nr 9 d-moll op. 125 „Chóralna”: IV. Finale. Presto – Allegro assai (Remastered 2019)"
+    for width in (60, 150, 290):
+        s = fit(text, FONT, width)
+        kept = s[:-1]
+        assert FONT.getlength(s) <= width
+        assert FONT.getlength(text[:len(kept) + 1].rstrip() + "…") > width or text[len(kept)] == " "

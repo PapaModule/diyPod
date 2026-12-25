@@ -60,6 +60,6 @@ Oba mają te same wyprowadzenia i rozdzielczość. Różni się sterownik: 2,4�
 | lewo | 22 | 15 |
 | prawo | 23 | 16 |
 
-Które SW1–SW5 to który kierunek, sprawdź miernikiem. Podciąganie włącza Raspberry Pi.
+Według Adafruit SW1 to środek, SW2 dół, SW3 prawo, SW4 góra, a SW5 lewo; sprawdź to miernikiem przed lutowaniem. Podciąganie włącza Raspberry Pi.
 
 Zajęte piny się nie powtarzają. Wolne BCM: 14, 15, 26 i 27 (27 tylko przy Pico Audio Pack, bo DAC Pro wycisza nim dźwięk). Piny 7 i 9 domyślnie zajmuje SPI ekranu, a zwalnia je nakładka `dtoverlay=spi0-1cs,no_miso`. Pin 20 zajmuje I²S.

@@ -161,9 +161,6 @@ class MpdPlayer:
             outputs = c.outputs()
             if name not in [o["outputname"] for o in outputs]:
                 raise PlayerUnavailable(f"MPD nie ma wyjścia {name}")
-            for o in outputs:
-                if o["outputname"] != name:
-                    c.disableoutput(o["outputid"])
-            for o in outputs:
-                if o["outputname"] == name:
-                    c.enableoutput(o["outputid"])
+            # najpierw nowe: wyłączenie jedynego wyjścia wstrzymałoby MPD z błędem
+            for o in sorted(outputs, key=lambda o: o["outputname"] != name):
+                (c.enableoutput if o["outputname"] == name else c.disableoutput)(o["outputid"])

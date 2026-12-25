@@ -126,7 +126,8 @@ OUTPUTS = [{"outputid": "0", "outputname": "DAC", "outputenabled": "1"},
 def test_set_output_leaves_exactly_one_enabled():
     c, p = player(outputs=OUTPUTS)
     p.set_output("Bluetooth")
-    assert c.sent[1:] == [("disableoutput", "0"), ("enableoutput", "1")]
+    # najpierw nowe: wyłączenie jedynego wyjścia wstrzymałoby MPD z błędem
+    assert c.sent[1:] == [("enableoutput", "1"), ("disableoutput", "0")]
 
 
 def test_unknown_output_changes_nothing():
